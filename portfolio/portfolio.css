@@ -709,10 +709,8 @@ main {
   line-height: 1.4;
 }
 
-/* 04/12 (Baptiste, EX P1) : deux videos de plus sous la rangee de trois, chacune
-   a son format d'origine (portrait 9:16 et carre), centrees dans la rangee. */
-.pf-gallery--deux { grid-template-columns: repeat(2, 1fr); align-items: center; }
-.pf-gallery--deux video { width: 100%; height: auto; display: block; }
-.pf-gallery--deux video[width="720"][height="1280"] { aspect-ratio: 9 / 16; object-fit: cover; }
-.pf-gallery--deux video[height="720"] { aspect-ratio: 1 / 1; object-fit: cover; }
+/* 04/12 (Baptiste, EX P1) : deux videos de plus sous la rangee de trois, toutes
+   deux au format carre (la portrait est recadree au centre, sur la lampe). */
+.pf-gallery--deux { grid-template-columns: repeat(2, 1fr); align-items: start; }
+.pf-gallery--deux video { width: 100%; height: auto; display: block; aspect-ratio: 1 / 1; object-fit: cover; object-position: center 70%; }
 @media (max-width: 640px) { .pf-gallery--deux { grid-template-columns: 1fr; } }
