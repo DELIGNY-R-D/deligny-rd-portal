@@ -709,8 +709,10 @@ main {
   line-height: 1.4;
 }
 
-/* 04/12 (Baptiste, EX P1) : les deux videos du bas reprennent le cadre de la
-   rangee du haut (meme colonne, meme rapport portrait). La video centrale du
-   haut est rognee par le haut pour retirer le compteur « 0:29 » de la capture. */
-.pf-rogne { aspect-ratio: 720 / 1056; overflow: hidden; }
-.pf-rogne video { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.13); transform-origin: 50% 100%; }
+/* 04/12 (Baptiste, EX P1) : toutes les videos de la planche prennent le cadre 3/4
+   de la photo de gauche. La video centrale est rognee par le haut (compteur
+   « 0:29 » de la capture) : le cadre est ancre en bas. Les deux du bas sont
+   centrees sur la lampe. */
+.pf-rogne { display: contents; }
+.pf-gallery--portrait video { aspect-ratio: 3 / 4; object-fit: cover; }
+.pf-rogne video { object-position: 50% 100%; }
