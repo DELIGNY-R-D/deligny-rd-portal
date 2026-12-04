@@ -709,8 +709,8 @@ main {
   line-height: 1.4;
 }
 
-/* 04/12 (Baptiste, EX P1) : deux videos de plus sous la rangee de trois, toutes
-   deux au format carre (la portrait est recadree au centre, sur la lampe). */
-.pf-gallery--deux { grid-template-columns: repeat(2, 1fr); align-items: start; }
-.pf-gallery--deux video { width: 100%; height: auto; display: block; aspect-ratio: 1 / 1; object-fit: cover; object-position: center 70%; }
-@media (max-width: 640px) { .pf-gallery--deux { grid-template-columns: 1fr; } }
+/* 04/12 (Baptiste, EX P1) : les deux videos du bas reprennent le cadre de la
+   rangee du haut (meme colonne, meme rapport portrait). La video centrale du
+   haut est rognee par le haut pour retirer le compteur « 0:29 » de la capture. */
+.pf-rogne { aspect-ratio: 720 / 1056; overflow: hidden; }
+.pf-rogne video { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.13); transform-origin: 50% 100%; }
