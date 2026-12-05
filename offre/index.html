@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="L'offre DELIGNY R&amp;D : ingénierie logicielle et solutions numériques sur mesure (sites et applications, logiciels métier, configurateurs 3D, automatisation, agents IA, hébergement, simulation) et produits personnalisables." />
   <title>L'offre | DELIGNY R&amp;D</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: https://atlas-studio.pro; style-src 'self'; style-src-attr 'unsafe-inline'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: https://atlas-studio.pro; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="icon" href="../img/couronne.svg?v=c94bc869" type="image/svg+xml" />
   <link rel="icon" href="../img/couronne-32.png?v=fd63f309" sizes="32x32" type="image/png" />
@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://deligny-rd.fr/img/og-image.jpg" />
   <meta property="og:url" content="https://deligny-rd.fr/offre/index.html" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="../styles.css?v=c39658c0" />
+  <link rel="stylesheet" href="../styles.css?v=b29cd5db" />
 </head>
 <body>
   <header class="topbar">
@@ -63,9 +63,10 @@
   <p class="section-note">Un interlocuteur unique relie le produit, les fournisseurs, les logiciels et l&rsquo;infrastructure. Chaque service précise son périmètre, sa disponibilité et les réalisations qui permettent d&rsquo;évaluer notre savoir-faire.</p>
 </section>
 
-<nav class="offre-aiguillage" aria-label="Choisir une branche de services">
-  <a class="offre-aiguillage-num" href="#service"><span>Branche 1</span><b>Services numériques</b><small>Logiciels, ERP, automatisation, IA, infrastructure, audit numérique</small></a>
-  <a class="offre-aiguillage-prod" href="#produit"><span>Branche 2</span><b>Services produit</b><small>Conception, prototypage, fournisseurs, audit produit</small></a>
+<nav class="offre-aiguillage" aria-label="Choisir les services à afficher" id="offre-filtre">
+  <a class="offre-aiguillage-tous" href="#tous" data-filtre="tous"><b>Tous les services</b><small>Les deux branches, de l&rsquo;audit à la mise en production</small><em class="offre-bouton">Tout afficher</em></a>
+  <a class="offre-aiguillage-num" href="#service" data-filtre="service"><b>Services numériques</b><small>Logiciels, ERP, automatisation, IA, infrastructure, audit numérique</small><em class="offre-bouton">Voir les services numériques</em></a>
+  <a class="offre-aiguillage-prod" href="#produit" data-filtre="produit"><b>Services produit</b><small>Conception, prototypage, fournisseurs, audit produit</small><em class="offre-bouton">Voir les services produit</em></a>
 </nav>
 
 <section class="section" id="chaine">
@@ -104,7 +105,7 @@
 
 <section class="section offre-branche offre-branche--numerique" id="service">
   <div class="section-head">
-    <p class="offre-etiquette">Branche 1 · Services numériques</p>
+    <p class="offre-etiquette">Services numériques</p>
     <h2>Ingénierie logicielle et solutions numériques sur mesure</h2>
   </div>
   <p class="section-lead">De l&rsquo;idée à la mise en production, nous concevons des logiciels, des outils interactifs et des systèmes d&rsquo;automatisation adaptés aux processus de chaque entreprise. Lorsqu&rsquo;il existe, un logiciel en production ou une démonstration accessible permet d&rsquo;évaluer concrètement notre approche.</p>
@@ -227,7 +228,7 @@
 
 <section class="section offre-branche offre-branche--produit" id="produit">
   <div class="section-head">
-    <p class="offre-etiquette">Branche 2 · Services produit</p>
+    <p class="offre-etiquette">Services produit</p>
     <h2>Conception, prototypage et préparation à la fabrication</h2>
   </div>
   <p class="section-lead">Nous accompagnons le développement d&rsquo;un produit physique, depuis la clarification du besoin jusqu&rsquo;au dossier exploitable par un fabricant.</p>
@@ -287,5 +288,6 @@
   </footer>
 <a class="sovereign-badge" href="../souverainete.html" title="Ce que ce badge engage"><span class="flags"><svg class="flag-icon" viewBox="0 0 3 2" width="18" height="12" role="img" aria-label="France"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg><svg class="flag-icon" viewBox="0 0 3 2" width="18" height="12" role="img" aria-label="Union européenne"><rect width="3" height="2" fill="#003399"/><g fill="#FFCC00"><circle cx="1.5" cy="0.35" r="0.09"/><circle cx="1.825" cy="0.437" r="0.09"/><circle cx="2.063" cy="0.675" r="0.09"/><circle cx="2.15" cy="1.0" r="0.09"/><circle cx="2.063" cy="1.325" r="0.09"/><circle cx="1.825" cy="1.563" r="0.09"/><circle cx="1.5" cy="1.65" r="0.09"/><circle cx="1.175" cy="1.563" r="0.09"/><circle cx="0.937" cy="1.325" r="0.09"/><circle cx="0.85" cy="1.0" r="0.09"/><circle cx="0.937" cy="0.675" r="0.09"/><circle cx="1.175" cy="0.437" r="0.09"/></g></svg></span><span>Entreprise souveraine</span></a>
 <img src="https://atlas-studio.pro/deligny/api/px?page=offre" alt="" width="1" height="1" loading="eager">
+<script src="../offre-filtre.js?v=30032cb4" defer></script>
 </body>
 </html>
