@@ -2576,25 +2576,18 @@ main .tag {
 .of-etapes li { margin: 0 0 12px; }
 .of-para { margin: 0 0 12px; font-size: .97rem; line-height: 1.6; color: var(--ink-dim); max-width: 760px; }
 
-/* 05/12 (Baptiste) : separer visuellement les deux branches de l'offre. */
-.offre-aiguillage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 960px; margin: 8px auto 40px; padding: 0 20px; }
-.offre-aiguillage a { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; border-radius: 14px; text-decoration: none; color: var(--ink, #1a1a1f); border: 1px solid transparent; transition: transform .15s ease; }
-.offre-aiguillage a:hover { transform: translateY(-2px); }
-.offre-aiguillage span { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
-.offre-aiguillage b { font-size: 1.25rem; }
-.offre-aiguillage small { font-size: .9rem; line-height: 1.45; opacity: .8; }
-.offre-aiguillage-num { background: #e6edf7; border-color: #b9cbe6; }
-.offre-aiguillage-num span { color: #2f5d9e; }
-.offre-aiguillage-prod { background: #f6ebdd; border-color: #e3c9a6; }
-.offre-aiguillage-prod span { color: #a15f1c; }
-.offre-branche { margin-top: 56px; padding-top: 40px; padding-bottom: 40px; border-radius: 22px; }
-.offre-branche--numerique { background: linear-gradient(180deg, #edf2fa 0%, rgba(237,242,250,0) 100%); border-top: 6px solid #2f5d9e; }
-.offre-branche--produit { background: linear-gradient(180deg, #f8efe2 0%, rgba(248,239,226,0) 100%); border-top: 6px solid #a15f1c; }
-.offre-etiquette { display: inline-block; margin: 0 0 8px; padding: 6px 14px; border-radius: 999px; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.offre-branche--numerique .offre-etiquette { background: #2f5d9e; color: #fff; }
-.offre-branche--produit .offre-etiquette { background: #a15f1c; color: #fff; }
-@media (max-width: 640px) { .offre-aiguillage { grid-template-columns: 1fr; } .offre-branche { border-radius: 14px; } }
-.ct-hero .section-note { max-width: 720px; margin-left: auto; margin-right: auto; text-align: center; font-size: .98rem; }
+/* 05/12 : style sobre, titre noir et trait noir ; selecteur tous / numerique / produit */
+.offre-aiguillage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1080px; margin: 8px auto 40px; padding: 0 20px; }
+.offre-aiguillage a { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; text-decoration: none; color: #111; background: transparent; border: 1px solid #111; border-radius: 0; }
+.offre-aiguillage a:hover { background: #f1f1f1; }
+.offre-aiguillage a[aria-current="true"] { box-shadow: 0 0 0 2px #111 inset; }
+.offre-aiguillage b { font-size: 1.3rem; }
+.offre-aiguillage small { font-size: .9rem; line-height: 1.45; color: #444; }
+.offre-bouton { margin-top: auto; align-self: flex-start; font-style: normal; font-weight: 700; font-size: .9rem; padding: 8px 16px; background: #111; color: #fff; }
+.offre-branche { margin-top: 64px; padding-top: 32px; padding-bottom: 40px; border-top: 3px solid #111; }
+.offre-branche[hidden] { display: none; }
+.offre-etiquette { display: block; margin: 0 0 10px; padding: 0; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #111; text-align: left; }
 .offre-branche .section-head { display: block; }
-.offre-etiquette { white-space: nowrap; text-align: left; letter-spacing: .06em; }
-.offre-branche .section-head h2 { margin-top: 8px; }
+.offre-branche .section-head h2 { margin-top: 0; font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 800; line-height: 1.1; color: #111; }
+.ct-hero .section-note { max-width: 720px; margin-left: auto; margin-right: auto; text-align: center; font-size: .98rem; }
+@media (max-width: 860px) { .offre-aiguillage { grid-template-columns: 1fr; } }
