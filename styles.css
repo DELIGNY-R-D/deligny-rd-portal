@@ -2591,3 +2591,12 @@ main .tag {
 .offre-branche .section-head h2 { margin-top: 0; font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 800; line-height: 1.1; color: #111; }
 .ct-hero .section-note { max-width: 720px; margin-left: auto; margin-right: auto; text-align: center; font-size: .98rem; }
 @media (max-width: 640px) { .offre-aiguillage { grid-template-columns: 1fr; } }
+
+/* 05/12 mobile : les cartes de l'offre ne doivent pas depasser l'ecran (boutons qui passent a la ligne) */
+@media (max-width: 560px) {
+  .offre-branche .store { grid-template-columns: minmax(0, 1fr); }
+  .offre-branche .store-app { min-width: 0; grid-template-columns: 46px minmax(0, 1fr); }
+  .offre-branche .store-note { flex-wrap: wrap; }
+  .offre-branche .store-note .btn { max-width: 100%; }
+  .offre-branche .store-etat { white-space: normal; max-width: 100%; }
+}
