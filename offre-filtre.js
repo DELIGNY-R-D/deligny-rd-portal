@@ -10,6 +10,8 @@
     liens.forEach(function (a) {
       if (a.getAttribute('data-filtre') === f) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
+      var b = a.querySelector('.offre-bouton');
+      if (b) { if (!a.hasAttribute('data-txt')) a.setAttribute('data-txt', b.textContent); b.textContent = a.getAttribute('aria-current') === 'true' ? 'Tout afficher' : a.getAttribute('data-txt'); }
     });
     if (defiler && f !== 'tous' && branches[f]) branches[f].scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -27,6 +29,7 @@
     a.addEventListener('click', function (e) {
       e.preventDefault();
       var f = a.getAttribute('data-filtre');
+      if (a.getAttribute('aria-current') === 'true') f = 'tous';
       history.replaceState(null, '', '#' + f);
       appliquer(f, true);
     });

@@ -2577,7 +2577,7 @@ main .tag {
 .of-para { margin: 0 0 12px; font-size: .97rem; line-height: 1.6; color: var(--ink-dim); max-width: 760px; }
 
 /* 05/12 : style sobre, titre noir et trait noir ; selecteur tous / numerique / produit */
-.offre-aiguillage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1080px; margin: 8px auto 40px; padding: 0 20px; }
+.offre-aiguillage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 960px; margin: 8px auto 40px; padding: 0 20px; }
 .offre-aiguillage a { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; text-decoration: none; color: #111; background: transparent; border: 1px solid #111; border-radius: 0; }
 .offre-aiguillage a:hover { background: #f1f1f1; }
 .offre-aiguillage a[aria-current="true"] { box-shadow: 0 0 0 2px #111 inset; }
@@ -2590,4 +2590,4 @@ main .tag {
 .offre-branche .section-head { display: block; }
 .offre-branche .section-head h2 { margin-top: 0; font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 800; line-height: 1.1; color: #111; }
 .ct-hero .section-note { max-width: 720px; margin-left: auto; margin-right: auto; text-align: center; font-size: .98rem; }
-@media (max-width: 860px) { .offre-aiguillage { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .offre-aiguillage { grid-template-columns: 1fr; } }
