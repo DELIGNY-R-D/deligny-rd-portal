@@ -97,6 +97,7 @@
   html.publique .onglets-col a { color:var(--dim); text-decoration:none; font-size:10px; letter-spacing:.14em; text-transform:uppercase;
                                  padding:5px 8px; border:1px solid var(--line); }
   html.publique .onglets-col a[aria-current="page"] { color:var(--accent); border-color:var(--accent); }
+  html.publique .onglets-col a.ma, html.publique nav a.ma { color:var(--accent); border-style:dashed; }
   html.publique .col-outils { display:grid; gap:12px; padding:14px 16px 20px; border-top:1px solid var(--line); margin-top:auto; }
   html.publique .col-outils .boutons { display:flex; flex-wrap:wrap; gap:6px; }
   html.publique .cartel { display:none !important; }
@@ -160,7 +161,7 @@
 </head><body>
 <header>
   <h1>DELIGNY R&amp;D</h1>
-  <nav aria-label="Sections"><a href="/">← Accueil</a><a href="../">Répertoire</a><a href="./" aria-current="page">Galerie 3D</a><a href="../achat-vente/">Achat / Vente</a><a href="../activation/">Activation</a></nav>
+  <nav aria-label="Sections"><a href="/">← Accueil</a><a href="../">Répertoire</a><a href="./" aria-current="page">Galerie 3D</a><a href="../achat-vente/">Achat / Vente</a><a href="../activation/">Activation</a><a class="ma" href="../ma-galerie/">Créer ma galerie 3D</a></nav>
 </header>
 <main>
   <aside class="colonne">

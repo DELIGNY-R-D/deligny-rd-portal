@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer ma galerie 3D — Deligny R&amp;D</title>
+<meta name="description" content="Votre propre galerie virtuelle 3D : prix des œuvres, certificat signé, QR code de propriété transmis à chaque acquéreur, suivi de vente en revente. Hébergée par abonnement ou installée sur vos serveurs.">
+<style>
+  :root { --papier:#f5efdf; --carte:#fffdf6; --encre:#191713; --brun:#5b4632; --rouge:#7e1e14; --filet:#d8ccb0;
+           --titre:"Didot","Bodoni 72",Georgia,serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Helvetica Neue",Arial,sans-serif; background:var(--papier); color:var(--encre); }
+  a { color:var(--rouge); }
+  .page { max-width:1120px; margin:0 auto; padding:34px 22px 40px; }
+  header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:14px 28px;
+            border-bottom:1px solid var(--encre); padding-bottom:16px; }
+  .marque { font-size:24px; font-weight:800; letter-spacing:.24em; margin:0; }
+  .marque small { display:block; font-size:10.5px; font-weight:400; letter-spacing:.32em; color:var(--brun); margin-top:6px; }
+  nav { display:flex; flex-wrap:wrap; gap:6px; }
+  nav a { font-size:11px; letter-spacing:.14em; text-transform:uppercase; text-decoration:none; color:var(--encre);
+           border:1px solid var(--encre); padding:7px 11px; }
+  nav a.actif { background:var(--encre); color:var(--papier); }
+  nav a.ma { border-style:dashed; color:var(--rouge); border-color:var(--rouge); }
+  nav a.ma.actif { background:var(--rouge); color:#fff; border-style:solid; }
+  .intro { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:28px; margin:26px 0 30px; align-items:start; }
+  .intro h1 { font:italic 400 34px/1.1 var(--titre); margin:0; }
+  .intro p { font-size:13.5px; line-height:1.65; color:var(--brun); margin:0 0 10px; }
+  .intro p b { color:var(--encre); }
+  h2 { font:italic 400 24px/1.15 var(--titre); margin:34px 0 14px; }
+  .demo { border:1px solid var(--encre); background:#14120e; position:relative; aspect-ratio:16/8; overflow:hidden; }
+  .demo iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .demo .leg { position:absolute; left:10px; bottom:10px; background:rgba(25,23,19,.86); color:var(--papier);
+                font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; padding:6px 9px; pointer-events:none; }
+  .grille { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:18px; }
+  .bloc { background:var(--carte); border:1px solid var(--encre); padding:16px 18px; }
+  .bloc h3 { font:italic 400 19px/1.2 var(--titre); margin:0 0 8px; }
+  .bloc p, .bloc li { font-size:12.5px; line-height:1.6; color:var(--brun); margin:0; }
+  .bloc ul { margin:6px 0 0; padding-left:18px; }
+  .bloc .prix { font-size:22px; color:var(--encre); margin:8px 0 2px; }
+  .bloc .prix small { font-size:12px; color:var(--brun); }
+  .bloc.plein { background:var(--encre); color:var(--papier); }
+  .bloc.plein h3, .bloc.plein .prix { color:var(--papier); }
+  .bloc.plein p, .bloc.plein li { color:#d8ccb0; }
+  .etapes { counter-reset:e; display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:18px; }
+  .etapes div { border-top:2px solid var(--encre); padding-top:10px; }
+  .etapes div::before { counter-increment:e; content:"0" counter(e); font:italic 400 26px/1 var(--titre); display:block; margin-bottom:6px; }
+  .etapes b { display:block; font-size:13px; margin-bottom:4px; }
+  .etapes p { font-size:12.5px; line-height:1.6; color:var(--brun); margin:0; }
+  .prepa { margin-top:30px; border:1px dashed var(--brun); padding:16px 18px; font-size:12.5px; line-height:1.6; color:var(--brun); }
+  .prepa b { color:var(--encre); }
+  .cta { margin-top:30px; display:flex; flex-wrap:wrap; gap:10px; }
+  .b { font-size:11px; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; border:1px solid var(--encre);
+        color:var(--encre); padding:12px 18px; }
+  .b.plein { background:var(--encre); color:var(--papier); }
+  .b:hover { background:var(--rouge); border-color:var(--rouge); color:#fff; }
+  .note { font-size:11.5px; color:var(--brun); margin-top:14px; line-height:1.6; }
+  footer { margin-top:28px; border-top:1px solid var(--filet); padding-top:12px; font-size:11px; color:var(--brun);
+            display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:space-between; }
+  @media (max-width:720px) {
+    .page { padding:22px 16px 30px; }
+    .marque { font-size:19px; }
+    .intro { grid-template-columns:minmax(0,1fr); gap:12px; margin:20px 0 22px; }
+    .intro h1 { font-size:27px; }
+    .demo { aspect-ratio:4/3; }
+    nav a { padding:8px 10px; }
+  }
+</style></head><body><div class="page">
+<header>
+  <p class="marque">DELIGNY R&amp;D<small>CRÉER MA GALERIE 3D</small></p>
+  <nav aria-label="Sections">
+    <a href="/">← Accueil</a>
+    <a href="../">Répertoire</a>
+    <a href="../galerie-3d/">Galerie 3D</a>
+    <a href="../achat-vente/">Achat / Vente</a>
+    <a href="../activation/">Activation</a>
+    <a class="ma actif" href="./" aria-current="page">Créer ma galerie 3D</a>
+  </nav>
+</header>
+<section class="intro">
+  <h1>Votre propre galerie virtuelle, avec la même interface que celle-ci.</h1>
+  <div>
+    <p>L'interface qui fait tourner cette galerie permet de créer la vôtre. Elle présente chaque œuvre en 3D, encadrée,
+    avec sa fiche et son prix, et <b>suit sa propriété dans le temps, de vente en revente</b>, grâce au QR code de propriété
+    transmis à chaque acquéreur.</p>
+    <p>Chaque œuvre reçoit un cartouche d'authenticité signé (Ed25519), une étiquette avec deux QR codes et une page de
+    vérification publique. Le propriétaire dispose de son espace : coulisses de l'œuvre, suivi, cession.</p>
+    <p><b>Le suivi des royalties sur les reventes est en préparation.</b></p>
+  </div>
+</section>
+<div class="demo"><iframe src="../galerie-3d/?carte=1#DLG-ART-2026-UV9R-M7NP" loading="lazy" title="La galerie 3D en démonstration : glisser pour tourner"></iframe><span class="leg">Démonstration · la galerie de l'atelier</span></div>
+
+<h2>Ce que vous obtenez</h2>
+<div class="grille">
+  <div class="bloc"><h3>La galerie 3D</h3><p>Chaque tableau encadré en volume : face, trois quarts, détail, dos. Cadre et rebord au choix, thème clair ou sombre, démarche en vidéo.</p></div>
+  <div class="bloc"><h3>Le répertoire et les prix</h3><p>La liste des œuvres avec leur fiche, le prix public, la série et le statut. Un onglet Achat / Vente pour les œuvres disponibles et celles à céder entre collectionneurs.</p></div>
+  <div class="bloc"><h3>Le cartouche signé</h3><p>Un certificat d'authenticité généré pour chaque œuvre : manifeste signé à chaîne de versions, empreinte de la photographie originale, feuille A4 à coller au dos.</p></div>
+  <div class="bloc"><h3>Le QR de propriété</h3><p>Sur l'étiquette, un QR public (le dossier de l'œuvre) et un QR de propriété, transmis à chaque acquéreur. La chaîne des propriétaires s'inscrit au registre à chaque revente.</p></div>
+  <div class="bloc"><h3>L'espace propriétaire</h3><p>Le détenteur du QR voit les coulisses de l'œuvre, déclare une cession, se met en relation pour une revente. Aucun paiement ne transite par la galerie.</p></div>
+  <div class="bloc"><h3>Votre atelier</h3><p>La même interface que la nôtre pour déposer une œuvre, la cadrer, choisir son cadre, rédiger la fiche, signer et publier en un clic.</p></div>
+</div>
+
+<h2>Comment cela se passe</h2>
+<div class="etapes">
+  <div><b>Cadrage</b><p>490 € HT, déduits de la formule retenue. Vos œuvres, votre identité, votre domaine, ce qui doit être montré et ce qui reste privé. Le document vous reste.</p></div>
+  <div><b>Mise en place</b><p>Installation de la galerie à vos couleurs, dépôt de vos premières œuvres avec vous, cartouches et étiquettes générés, clés de signature créées chez vous.</p></div>
+  <div><b>Mise en ligne</b><p>Sur un sous-domaine fourni ou sur votre nom de domaine. Sur nos serveurs, ou sur les vôtres.</p></div>
+  <div><b>Suivi</b><p>Mises à jour de l'interface, registre de propriété, reventes. Vous ajoutez vos œuvres vous-même, sans limite de durée.</p></div>
+</div>
+
+<h2>Tarifs</h2>
+<div class="grille">
+  <div class="bloc plein"><h3>Galerie hébergée</h3><p class="prix">39 € HT<small> / mois</small></p>
+    <p>Mise en place 590 € HT. La galerie, l'atelier et le registre hébergés par DELIGNY R&amp;D, sur votre domaine.</p>
+    <ul><li>Jusqu'à 50 œuvres, puis 0,50 € HT par œuvre et par mois</li><li>Cartouches, étiquettes et pages de vérification illimités</li><li>Mises à jour et sauvegardes incluses</li><li>Sans engagement au-delà du premier mois</li></ul></div>
+  <div class="bloc"><h3>Sur vos serveurs</h3><p class="prix">590 € HT<small> d'installation</small></p>
+    <p>La galerie et l'atelier installés sur votre infrastructure, les clés de signature chez vous.</p>
+    <ul><li>Exploitation en option : 149 € HT / mois (surveillance, sauvegardes, remise en état)</li><li>Mises à jour de l'interface incluses la première année</li><li>Formation d'une demi-journée comprise</li></ul></div>
+  <div class="bloc"><h3>Sur mesure</h3><p class="prix">Sur devis</p>
+    <p>Interface adaptée à votre identité, intégration à votre site ou à votre logiciel de gestion, plusieurs artistes ou plusieurs lieux, import d'un inventaire existant.</p>
+    <ul><li>Le cadrage de 490 € HT est déduit du projet signé</li><li>Devis ferme après cadrage</li></ul></div>
+</div>
+<p class="note">Prix hors taxes. La galerie en démonstration sur cette page est la nôtre : deux œuvres y sont présentées en avant-première, une par mois à partir de janvier 2027.</p>
+
+<aside class="prepa"><b>En préparation.</b> Le suivi des royalties sur les reventes : à chaque cession inscrite au registre, une part
+du prix revient à l'artiste, calculée et notifiée automatiquement. La date d'ouverture sera indiquée sur cette page.</aside>
+
+<div class="cta">
+  <a class="b plein" href="/contact.html">Demander un cadrage</a>
+  <a class="b" href="../galerie-3d/">Voir la galerie en démonstration</a>
+</div>
+<footer><span>deligny-rd.fr</span><span><a href="../../mentions-legales.html">Mentions légales</a></span></footer>
+</div></body></html>
