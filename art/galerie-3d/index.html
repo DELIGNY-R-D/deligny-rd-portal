@@ -127,6 +127,8 @@
   html.immersif main, html.immersif .scene-zone { display:block !important; height:100% !important; }
   html.immersif #scene { position:fixed !important; inset:0; width:100% !important; height:100% !important; min-height:0 !important; }
   .carte #oeil, .capture #oeil, .embed #oeil { display:none !important; }
+  /* 07/12/2026 : œil et vignette photo retirés de la galerie publique. */
+  #oeil, .photo { display:none !important; }
   /* capture sur fond transparent (verso de la page de vérification) */
   html.transparent, html.transparent body, html.transparent #scene { background:transparent !important; }
   /* Espace propriétaire dans la fiche (?t=<jeton>) */
@@ -161,13 +163,13 @@
 </head><body>
 <header>
   <h1>DELIGNY R&amp;D</h1>
-  <nav aria-label="Sections"><a href="/">← Accueil</a><a href="../">Répertoire</a><a href="./" aria-current="page">Galerie 3D</a><a href="../achat-vente/">Achat / Vente</a><a href="../activation/">Activation</a><a class="ma" href="../ma-galerie/">Créer ma galerie 3D</a></nav>
+  <nav aria-label="Sections"><a href="/portfolio/#art">← Accueil</a><a href="../">Répertoire</a><a href="./" aria-current="page">Galerie 3D</a><a href="../achat-vente/">Achat / Vente</a><a href="../activation/">Activation</a><a class="ma" href="../ma-galerie/">Créer ma galerie 3D</a></nav>
 </header>
 <main>
   <aside class="colonne">
     <div class="marque-col">
       <a class="marque" href="../">DELIGNY R&amp;D<small>GALERIE 3D</small></a>
-      <nav class="onglets-col" aria-label="Sections"><a href="/">← Accueil</a><a href="../">Répertoire</a><a href="./" aria-current="page">Galerie 3D</a><a href="../achat-vente/">Achat / Vente</a></nav>
+      <nav class="onglets-col" aria-label="Sections"><a href="/portfolio/#art">← Accueil</a><a href="../">Répertoire</a><a href="./" aria-current="page">Galerie 3D</a><a href="../achat-vente/">Achat / Vente</a><a class="ma" href="../ma-galerie/">Créer ma galerie 3D</a></nav>
     </div>
     <div class="liste" id="liste" aria-label="Œuvres"></div>
     <div class="col-outils" id="colOutils"></div>
@@ -200,7 +202,7 @@
 </button>
 <script src="three.min.js?v=9274bbce"></script>
 <script src="OrbitControls.js?v=02bb4ade"></script>
-<script src="galerie.js?v=c0b75590"></script>
+<script src="galerie.js?v=db8c8b81"></script>
 <script src="demarche.js?v=6d5d4616"></script>
 
 </body></html>
