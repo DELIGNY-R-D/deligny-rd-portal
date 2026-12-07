@@ -62,8 +62,7 @@
   document.getElementById("oeil").onclick = () => fenetres(document.documentElement.classList.contains("sans-fenetres"));
   addEventListener("keydown", e => {
     if (e.target.closest && e.target.closest("input, textarea")) return;
-    if (e.key === "h" || e.key === "H") fenetres(document.documentElement.classList.contains("sans-fenetres"));
-    else if (e.key === "Escape" && document.documentElement.classList.contains("immersif")) immersif(false);
+    if (e.key === "Escape" && document.documentElement.classList.contains("immersif")) immersif(false);
   });
   const $ = id => document.getElementById(id);
   const esc = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
