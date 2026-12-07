@@ -501,7 +501,8 @@
     const cadreNom = { or: "baguette dorée sous verre", noir: "baguette noire sous verre", blanc: "baguette blanche sous verre", aucun: "sans cadre" }[o.cadre];
     $("cFiche").innerHTML = [["Artiste", o.artiste], ["Création", o.date], ["Technique", o.technique],
       ["Format", o.dimensions], ["Cadre", cadreNom + (o.passe_partout_mm ? ", rebord blanc " + o.passe_partout_mm + " mm" : "")],
-      ["Édition", o.edition], ["Prix public", o.prix_public], o.numero_serie ? ["N° série", o.numero_serie] : null, ["Statut", o.statut]]
+      ["Édition", o.edition], o.serie ? ["Série", o.serie + (o.numero_serie ? " (" + o.numero_serie + ")" : "")] : null,
+      ["Prix public", o.prix_public], !o.serie && o.numero_serie ? ["N° série", o.numero_serie] : null, ["Statut", o.statut]]
       .filter(x => x && x[1]).map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd>").join("");
     const notes = [];
     if (!o.cartouche) notes.push("Pas encore de cartouche au dos : l'œuvre n'est pas signée.");
@@ -516,7 +517,7 @@
     img.src = o.image_3d;
     try { localStorage.setItem("galerie.choix", o.id); } catch (e) {}
   }
-  fetch("data.json?v=72662812").then(r => r.json()).then(d => {
+  fetch("data.json?v=455f6869").then(r => r.json()).then(d => {
     ITEMS = d.items || [];
     $("liste").innerHTML = ITEMS.map((o, i) => `<button type="button" class="oeuvre" data-i="${i}" aria-pressed="false">
         <img src="${esc(o.photo)}" alt="" loading="lazy">

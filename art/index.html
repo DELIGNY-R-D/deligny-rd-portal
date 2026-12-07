@@ -37,8 +37,13 @@
   .visuel img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s ease; }
   .carte:hover .visuel img { transform:scale(1.03); }
   .sans { display:flex; height:100%; align-items:center; justify-content:center; color:var(--filet); font-size:40px; }
-  .badge { position:absolute; right:10px; bottom:10px; background:rgba(25,23,19,.86); color:var(--papier);
+  .badge { position:absolute; right:10px; bottom:10px; z-index:2; pointer-events:none; background:rgba(25,23,19,.86); color:var(--papier);
             font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; padding:6px 9px; }
+  .badge.avp { background:var(--rouge); color:#fff; }
+  .serie { margin:0 0 26px; border:1px solid var(--encre); background:var(--carte); padding:14px 18px;
+            display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 22px; }
+  .serie b { font:italic 400 19px/1.2 var(--titre); }
+  .serie p { font-size:12.5px; line-height:1.55; color:var(--brun); margin:0; flex:1 1 320px; }
   .texte { padding:14px 16px 16px; display:flex; flex-direction:column; gap:3px; flex:1; }
   .texte h2 { font:italic 400 21px/1.15 var(--titre); margin:0 0 4px; }
   .texte h2 a { color:inherit; text-decoration:none; }
@@ -83,20 +88,21 @@
     Clé publique : <a href="verify/cle-publique.txt">cle-publique.txt</a>.</p>
   </div>
 </section>
+<aside class="serie"><b>Douze tableaux par an, un par mois.</b><p>Chaque mois, une œuvre unique sur papier, 50 × 65 cm, satirique et pop, qui résume l'actualité du mois. Les deux premiers tableaux de 2027, janvier et février, sont présentés ici en avant-première.</p></aside>
 <div class="grille">
   <article class="carte">
-    <div class="visuel v3d"><img src="galerie-3d/oeuvres/DLG-ART-2026-UV9R-M7NP/vue3d.jpg" alt="Rébellion en Technicolor, vue en 3D" loading="lazy"><iframe src="galerie-3d/?carte=1#DLG-ART-2026-UV9R-M7NP" loading="lazy" title="« Rébellion en Technicolor » en 3D : glisser pour tourner, toucher pour ouvrir le dossier"></iframe></div>
+    <div class="visuel v3d"><img src="galerie-3d/oeuvres/DLG-ART-2026-UV9R-M7NP/vue3d.jpg" alt="Rébellion en Technicolor, vue en 3D" loading="lazy"><iframe src="galerie-3d/?carte=1#DLG-ART-2026-UV9R-M7NP" loading="lazy" title="« Rébellion en Technicolor » en 3D : glisser pour tourner, toucher pour ouvrir le dossier"></iframe><span class="badge avp">Janvier 2027 · avant-première</span></div>
     <a class="texte" href="galerie-3d/#DLG-ART-2026-UV9R-M7NP">
       <h2>Rébellion en Technicolor</h2>
-      <p class="qui">Baptiste Placier · 26/06/2025</p><p class="det">Pop art · 50 × 65 cm</p><p class="det">collage, pochoir, encre</p><p class="det">Pièce unique (1/1)</p>
+      <p class="qui">Baptiste Placier · 26/06/2025</p><p class="det">Pop art · 50 × 65 cm</p><p class="det">collage, pochoir, encre</p><p class="det">Tableau du mois de janvier 2027 · Pièce unique (1/1) · n° 1/12 de la série</p>
       <p class="ref">DLG-ART-2026-UV9R-M7NP</p>
     </a>
   </article>
   <article class="carte">
-    <div class="visuel v3d"><img src="galerie-3d/oeuvres/DLG-ART-2026-ET3D-G8HV/vue3d.jpg" alt="Le règne des signaux discordants, vue en 3D" loading="lazy"><iframe src="galerie-3d/?carte=1#DLG-ART-2026-ET3D-G8HV" loading="lazy" title="« Le règne des signaux discordants » en 3D : glisser pour tourner, toucher pour ouvrir le dossier"></iframe></div>
+    <div class="visuel v3d"><img src="galerie-3d/oeuvres/DLG-ART-2026-ET3D-G8HV/vue3d.jpg" alt="Le règne des signaux discordants, vue en 3D" loading="lazy"><iframe src="galerie-3d/?carte=1#DLG-ART-2026-ET3D-G8HV" loading="lazy" title="« Le règne des signaux discordants » en 3D : glisser pour tourner, toucher pour ouvrir le dossier"></iframe><span class="badge avp">Février 2027 · avant-première</span></div>
     <a class="texte" href="galerie-3d/#DLG-ART-2026-ET3D-G8HV">
       <h2>Le règne des signaux discordants</h2>
-      <p class="qui">Baptiste Placier · 05/11/2026</p><p class="det">néo-pop · 50 × 65 cm</p><p class="det">Pochoir, Encre, Aérographe</p><p class="det">Pièce unique</p>
+      <p class="qui">Baptiste Placier · 05/11/2026</p><p class="det">néo-pop · 50 × 65 cm</p><p class="det">Pochoir, Encre, Aérographe</p><p class="det">Tableau du mois de février 2027 · Pièce unique · n° 2/12 de la série</p>
       <p class="ref">DLG-ART-2026-ET3D-G8HV</p>
     </a>
   </article></div>

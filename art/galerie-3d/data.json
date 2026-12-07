@@ -24,7 +24,11 @@
     0.7638
    ],
    "etiquette": "oeuvres/DLG-ART-2026-UV9R-M7NP/etiquette.jpg",
-   "verifier": "../verify/DLG-ART-2026-UV9R-M7NP/"
+   "verifier": "../verify/DLG-ART-2026-UV9R-M7NP/",
+   "serie_mois": "2027-01",
+   "serie": "Janvier 2027 · avant-première",
+   "avant_premiere": true,
+   "numero_serie": "1/12"
   },
   {
    "id": "DLG-ART-2026-ET3D-G8HV",
@@ -50,7 +54,11 @@
     0.7638
    ],
    "etiquette": "oeuvres/DLG-ART-2026-ET3D-G8HV/etiquette.jpg",
-   "verifier": "../verify/DLG-ART-2026-ET3D-G8HV/"
+   "verifier": "../verify/DLG-ART-2026-ET3D-G8HV/",
+   "serie_mois": "2027-02",
+   "serie": "Février 2027 · avant-première",
+   "avant_premiere": true,
+   "numero_serie": "2/12"
   }
  ]
 }
