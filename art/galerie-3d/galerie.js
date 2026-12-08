@@ -523,10 +523,21 @@
   const SANS_ARTISTE = "Artiste non renseigné";
   const artisteDe = o => (o.artiste || "").trim() || SANS_ARTISTE;
   let ARTISTE = "";
-  function rendreArtistes() {
+  const plat = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  function nomsArtistes() {
     const noms = []; ITEMS.forEach(o => { const n = artisteDe(o); if (!noms.includes(n)) noms.push(n); });
-    $("artistes").innerHTML = noms.map(n => `<button type="button" data-artiste="${esc(n)}" aria-pressed="${n === ARTISTE}">${esc(n)}</button>`).join("");
+    return noms.sort((a, b) => a.localeCompare(b, "fr"));
+  }
+  function rendreArtistes() {
+    const noms = nomsArtistes();
+    const q = plat($("chercheArtiste").value.trim());
+    const vus = q ? noms.filter(n => plat(n).includes(q)) : noms;
+    $("artistes").innerHTML = vus.length
+      ? vus.map(n => `<button type="button" data-artiste="${esc(n)}" aria-pressed="${n === ARTISTE}">${esc(n)}</button>`).join("")
+      : `<span class="aucun">Aucun artiste ne correspond à « ${esc($("chercheArtiste").value.trim())} ».</span>`;
     $("artistes").hidden = !noms.length;
+    // La recherche n'a de sens qu'avec plusieurs artistes.
+    $("recherche").hidden = noms.length < 2;
     document.querySelectorAll("#artistes button").forEach(b => b.addEventListener("click", () => {
       if (b.dataset.artiste === ARTISTE) return;
       rendreListe(b.dataset.artiste);
@@ -534,6 +545,12 @@
       if (k >= 0) choisir(k);
     }));
   }
+  $("chercheArtiste").addEventListener("input", rendreArtistes);
+  $("chercheArtiste").addEventListener("keydown", e => {
+    // Entrée : ouvre le premier artiste trouvé.
+    if (e.key !== "Enter") return;
+    const b = document.querySelector("#artistes button"); if (b) b.click();
+  });
   function rendreListe(artiste) {
     ARTISTE = artiste;
     document.querySelectorAll("#artistes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.artiste === ARTISTE));
