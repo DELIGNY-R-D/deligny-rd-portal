@@ -77,6 +77,17 @@
   .capture .biblio, .carte .biblio, html.immersif .biblio, .embed .biblio { display:none !important; }
   .capture .artistes, .carte .artistes, html.immersif .artistes, .embed .artistes { display:none !important; }
   .scene-zone { position:relative; min-height:0; }
+  /* Mode secours (08/12/2026) : sans WebGL ou sans three.js, la photographie de l'œuvre remplace la 3D. */
+  .secours { display:none; position:absolute; inset:0; z-index:20; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:18px 18px 12px; text-align:center; overflow:auto; }
+  .sans-3d #scene { display:none; }  .sans-3d .secours { display:flex; }
+  .sans-3d .boutons[aria-label="Vues"], .sans-3d #oeil, .sans-3d #biblioBouton { display:none; }
+  .secours img { max-width:min(92%, 720px); max-height:58vh; object-fit:contain; background:#fff; padding:clamp(6px, 2.5%, 22px); box-shadow:0 14px 44px rgba(0,0,0,.45); }
+  .secours .legende { font-size:14px; opacity:.9; max-width:64ch; }
+  .secours .note { font-size:12.5px; opacity:.7; max-width:64ch; }
+  .secours .vignettes { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; max-width:100%; }
+  .secours .vignettes button { padding:0; border:2px solid transparent; background:none; cursor:pointer; border-radius:4px; }
+  .secours .vignettes button[aria-pressed="true"] { border-color:currentColor; }
+  .secours .vignettes img { width:54px; height:54px; object-fit:cover; padding:0; box-shadow:none; background:#eee; }
   #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none;
            background:radial-gradient(ellipse at 50% 30%, #2a251d, var(--bg) 70%); }
   .cartel { position:absolute; left:16px; bottom:16px; max-width:min(380px, calc(100% - 32px)); display:grid; gap:10px;
@@ -208,8 +219,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta property="og:image" content="https://deligny-rd.fr/art/verify/DLG-ART-2026-UV9R-M7NP/og-oeuvre.jpg" />
 <meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-</head><body>
+<meta property="og:image:height" content="630" /></head><body>
 <header>
   <h1>DELIGNY R&amp;D</h1>
   <nav aria-label="Sections"><a href="/portfolio/#art">← Accueil</a><a href="./" aria-current="page">Galerie 3D</a><a href="../achat-vente/">Achat / Vente</a><a href="../activation/">Activation</a><a class="ma" href="../ma-galerie/">Créer ma galerie 3D</a></nav>
@@ -228,6 +238,7 @@
   </aside>
   <div class="scene-zone">
     <canvas id="scene" aria-label="Le tableau en 3D : glisser pour tourner, molette ou pincer pour zoomer"></canvas>
+    <div class="secours" id="secours" aria-live="polite"></div>
     <section class="biblio" id="biblio" hidden aria-label="Bibliothèque">
       <div class="entete"><h2>Bibliothèque</h2><button type="button" class="fermer" id="biblioFermer">✕ Fermer</button></div>
       <p class="aide">Vue d'ensemble de la galerie : <b>Galeries</b> présente chaque artiste avec ses œuvres (une galerie par artiste), <b>Par thème</b> classe toutes les œuvres selon leur collection ou leur style. Cliquez une carte pour ouvrir l'œuvre ou la galerie en 3D. Touche Échap pour fermer.</p>
@@ -260,7 +271,7 @@
 </button>
 <script src="three.min.js?v=9274bbce"></script>
 <script src="OrbitControls.js?v=02bb4ade"></script>
-<script src="galerie.js?v=1de267df"></script>
+<script src="galerie.js?v=eb40943e"></script>
 
 <script src="demarche.js?v=6d5d4616"></script>
 </body></html>

@@ -68,8 +68,49 @@
   const $ = id => document.getElementById(id);
   const esc = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const canvas = $("scene");
-  if (!window.THREE) { $("cNote").textContent = "La 3D n'a pas pu se charger (pas de connexion ?)."; return; }
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  // ---------- mode secours : sans 3D, la photographie et la liste restent visibles ----------
+  // Cas couverts : three.js non chargé (hors ligne), WebGL refusé par le navigateur ou la
+  // carte graphique, et ?sans3d dans l'adresse pour le vérifier à la demande.
+  function modeSecours(message) {
+    document.documentElement.classList.add("sans-3d");
+    const z = $("secours");
+    z.innerHTML = '<p class="note">' + esc(message) + " Voici la photographie de l'œuvre à la place de la vue en trois dimensions.</p>";
+    fetch("data.json?v=534bedea").then(r => r.json()).then(d => {
+      const items = d.items || [];
+      if (!items.length) { z.innerHTML += '<p class="note">Aucune œuvre publiée pour le moment.</p>'; return; }
+      let k = items.findIndex(o => o.id === location.hash.slice(1));
+      if (k < 0) { try { k = items.findIndex(o => o.id === localStorage.getItem("galerie.choix")); } catch (e) {} }
+      if (k < 0) k = 0;
+      const img = document.createElement("img"); img.alt = "";
+      const leg = document.createElement("p"); leg.className = "legende";
+      const vg = document.createElement("div"); vg.className = "vignettes";
+      vg.setAttribute("aria-label", "Choisir une œuvre");
+      const montrer = i => {
+        const o = items[i];
+        img.src = o.image_3d || o.photo; img.alt = o.titre || o.id;
+        leg.textContent = [o.titre || o.id, o.artiste, o.date, o.technique, o.dimensions, o.prix_public].filter(Boolean).join(" · ");
+        vg.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+        try { localStorage.setItem("galerie.choix", o.id); } catch (e) {}
+      };
+      items.forEach((o, i) => {
+        const b = document.createElement("button"); b.type = "button"; b.title = o.titre || o.id;
+        const v = document.createElement("img"); v.src = o.photo || o.image_3d; v.alt = ""; b.appendChild(v);
+        b.onclick = () => montrer(i); vg.appendChild(b);
+      });
+      z.prepend(img); z.insertBefore(leg, z.lastChild); z.appendChild(vg); montrer(k);
+    }).catch(() => { z.innerHTML += '<p class="note">La liste des œuvres n\'a pas pu être chargée.</p>'; });
+  }
+  let renderer;
+  try {
+    if (!window.THREE) throw new Error("three");
+    if (new URLSearchParams(location.search).has("sans3d")) throw new Error("webgl");
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    if (!renderer.getContext()) throw new Error("webgl");
+  } catch (e) {
+    modeSecours(String(e && e.message) === "three" ? "La 3D n'a pas pu se charger (pas de connexion ?)."
+      : "Votre navigateur n'affiche pas la 3D (WebGL indisponible ou désactivé).");
+    return;
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.NoToneMapping;
