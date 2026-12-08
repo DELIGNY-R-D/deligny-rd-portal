@@ -62,7 +62,8 @@
   document.getElementById("oeil").onclick = () => fenetres(document.documentElement.classList.contains("sans-fenetres"));
   addEventListener("keydown", e => {
     if (e.target.closest && e.target.closest("input, textarea")) return;
-    if (e.key === "Escape" && document.documentElement.classList.contains("immersif")) immersif(false);
+    if ((e.key === "h" || e.key === "H") && !document.documentElement.classList.contains("publique")) fenetres(document.documentElement.classList.contains("sans-fenetres"));
+    else if (e.key === "Escape" && document.documentElement.classList.contains("immersif")) immersif(false);
   });
   const $ = id => document.getElementById(id);
   const esc = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -493,6 +494,7 @@
   function choisir(i) {
     const o = ITEMS[i];
     voiler();
+    if (artisteDe(o) !== ARTISTE) rendreListe(artisteDe(o));
     document.querySelectorAll(".oeuvre").forEach((b, k) => b.setAttribute("aria-pressed", k === i));
     $("photoImg").src = o.photo;
     $("cRef").textContent = o.id;
@@ -516,14 +518,34 @@
     img.src = o.image_3d;
     try { localStorage.setItem("galerie.choix", o.id); } catch (e) {}
   }
-  fetch("data.json?v=455f6869").then(r => r.json()).then(d => {
-    ITEMS = d.items || [];
-    $("liste").innerHTML = ITEMS.map((o, i) => `<button type="button" class="oeuvre" data-i="${i}" aria-pressed="false">
+  // ---------- onglets par artiste ----------
+  // Un onglet par artiste différent ; la liste de gauche ne montre que ses œuvres.
+  const SANS_ARTISTE = "Artiste non renseigné";
+  const artisteDe = o => (o.artiste || "").trim() || SANS_ARTISTE;
+  let ARTISTE = "";
+  function rendreArtistes() {
+    const noms = []; ITEMS.forEach(o => { const n = artisteDe(o); if (!noms.includes(n)) noms.push(n); });
+    $("artistes").innerHTML = noms.map(n => `<button type="button" data-artiste="${esc(n)}" aria-pressed="${n === ARTISTE}">${esc(n)}</button>`).join("");
+    $("artistes").hidden = !noms.length;
+    document.querySelectorAll("#artistes button").forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.artiste === ARTISTE) return;
+      rendreListe(b.dataset.artiste);
+      const k = ITEMS.findIndex(o => artisteDe(o) === ARTISTE);
+      if (k >= 0) choisir(k);
+    }));
+  }
+  function rendreListe(artiste) {
+    ARTISTE = artiste;
+    document.querySelectorAll("#artistes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.artiste === ARTISTE));
+    $("liste").innerHTML = ITEMS.map((o, i) => artisteDe(o) !== ARTISTE ? "" : `<button type="button" class="oeuvre" data-i="${i}" aria-pressed="false">
         <img src="${esc(o.photo)}" alt="" loading="lazy">
         <div><div class="t">${esc(o.titre || (o.titres_proposes || [])[0] || "Sans titre")}${o.titre ? "" : " ?"}</div>
         <div class="m">${esc(o.id.replace("DLG-ART-2026-", ""))} · ${esc(o.dimensions)}<br>${esc(o.prix_public)}${o.numero_serie ? " · " + esc(o.numero_serie) : ""}</div>
         <span class="pastille ${o.statut === "publié" ? "publie" : ""}">${esc(o.statut)}</span></div></button>`).join("");
     document.querySelectorAll(".oeuvre").forEach(b => b.addEventListener("click", () => choisir(+b.dataset.i)));
+  }
+  fetch("data.json?v=534bedea").then(r => r.json()).then(d => {
+    ITEMS = d.items || [];
     let dep = 0; try { const m = localStorage.getItem("galerie.choix"); const k = ITEMS.findIndex(o => o.id === m); if (k >= 0) dep = k; } catch (e) {}
     const k = location.hash ? ITEMS.findIndex(o => o.id === location.hash.slice(1)) : -1;
     // Aperçu de l'atelier : le cadre et le rebord en cours de choix, même non enregistrés.
@@ -531,6 +553,11 @@
     if (k >= 0 && Q.has("cadre")) ITEMS[k].cadre = Q.get("cadre");
     if (k >= 0 && Q.has("pp")) ITEMS[k].passe_partout_mm = +Q.get("pp") || 0;
     if (k >= 0 && /^(blanche|noire)$/.test(Q.get("et") || "")) ITEMS[k].etiquette = "/document/" + ITEMS[k].id + "/" + Q.get("et");
-    taille(); if (ITEMS.length) choisir(k >= 0 ? k : dep);
+    const choix = k >= 0 ? k : dep;
+    // L'onglet ouvert est celui de l'œuvre affichée (ou ?artiste= dans l'adresse).
+    const voulu = Q.get("artiste");
+    ARTISTE = voulu && ITEMS.some(o => artisteDe(o) === voulu) ? voulu : (ITEMS[choix] ? artisteDe(ITEMS[choix]) : "");
+    rendreArtistes(); rendreListe(ARTISTE);
+    taille(); if (ITEMS.length) choisir(artisteDe(ITEMS[choix]) === ARTISTE ? choix : ITEMS.findIndex(o => artisteDe(o) === ARTISTE));
   });
 })();
