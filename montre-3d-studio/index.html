@@ -217,7 +217,7 @@ html.embarque .resume{display:none}
       <option value="6">Index : auto (creusés si le décor a du volume, en plots sinon)</option>
       <option value="7">Sans index</option>
     </select>
-    <select id="aigH" hidden><option value="0.8">0,8</option></select><div class="note">Aiguilles Ronda 763 à hauteur fixe (0,8 mm au-dessus du cadran) : le relief du cadran et les index restent dessous, avec 0,15 mm de jeu.</div>
+    <select id="aigH" hidden><option value="0.8">0,8</option></select><div class="note">Mouvement Ronda 762 (heures, minutes), aiguillage n° 4 : aiguilles à hauteur fixe, 0,9 mm au-dessus du cadran. Le relief du cadran et les index restent dessous, avec au moins 0,15 mm de jeu.</div>
     <details class="fins liste"><summary>Liste complète des motifs (bas-relief IA, familles)</summary><select id="selC"></select></details>
     <div id="regC"></div>
     <div id="matCadran"></div>
@@ -2380,6 +2380,8 @@ function construireLunette(){
   const prep=gg=>(PAVES||(!RP&&!EXACT&&coupeZone.lisse&&gg.getAttribute('normal')))&&(gg===sommets||gg===creux)?garderN(gg):EXACT&&(gg===sommets||gg===creux)?autoLisse(gg,casse):RP&&(gg===sommets||gg===creux)?(poliSurf?lisseC(gg):autoLisse(gg)):(gg===sommets||gg===creux)&&poliSurf?lisseC(gg):gg===sommets||gg===creux?autoLisse(gg,CASSE[state.lunette.motif]??15):gg===tr1?aligneTranche(lisse(gg)):gg===tr2p?normaleBoitier(lisse(gg)):gg===tr2b?facette(gg):lisse(gg);
   const g=mergeGeometries([mergeGeometries(polis.map(gg=>blanc(prep(gg)))),mergeGeometries(bruts.map(gg=>blanc(prep(gg))))],true);
   souderBords(g,.05,p=>p[0]>ENC_X-.2&&Math.abs(p[2])<ENC_R+.2&&Math.abs(p[1]-ENC_Y)<ENC_R+.2,p=>Math.abs(Math.hypot(p[1]-ENC_Y,p[2])-ENC_R));   // (21/11) couture de l'encoche : bords a moins de 50 µm rendus identiques (grille : ecart mesure jusqu'a 37 µm) (le point sur le cercle gagne)
+  souderBords(g,.005,()=>true,()=>0);   // (08/12) fissures de quelques µm entre bandes calculees separement (damier L215 : 84 aretes a ~3 µm, y 4,22)
+  boucherTrous(g,p=>p[0]>ENC_X-.2&&Math.abs(p[2])<ENC_R+.2&&Math.abs(p[1]-Y_BAS)<1e-3);   // (08/12) coin dessous / encoche : la tranche est coupee sur le cercle, pas le dessous -> petit triangle vide a plat (bas-reliefs L345-L350 : 6 aretes ouvertes)
   if(volumeSigne(g)<0){retourner(g);const N=g.getAttribute('normal').array;                  // permuter AUSSI les normales, puis les inverser
     const Cc=g.getAttribute('color').array;for(let i=0;i<Cc.length;i+=9)for(let k=0;k<3;k++){const t=Cc[i+3+k];Cc[i+3+k]=Cc[i+6+k];Cc[i+6+k]=t;}
     for(let i=0;i<N.length;i+=9)for(let k=0;k<3;k++){const t=N[i+3+k];N[i+3+k]=N[i+6+k];N[i+6+k]=t;}for(let i=0;i<N.length;i++)N[i]=-N[i];}
@@ -2387,6 +2389,26 @@ function construireLunette(){
 }
 // Une piece fermee doit avoir un volume signe positif (normales vers l'exterieur) :
 // sinon l'apercu est noir et le slicer voit l'interieur comme exterieur.
+/* (08/12) Boucher les trous : dans la zone `zone`, une boucle de 3 ou 4 aretes ouvertes (chaque arete utilisee par un seul
+   triangle) est fermee par des triangles parcourus en sens inverse des voisins (orientation coherente). Le trou est plan
+   (coin du dessous contre la paroi de l'encoche) : rien ne bouge, on ajoute seulement la surface manquante au groupe brut. */
+function boucherTrous(g,zone){const A=g.getAttribute('position'),P=A.array,nt=P.length/9,Q=1e5,K=o=>Math.round(P[o]*Q)+','+Math.round(P[o+1]*Q)+','+Math.round(P[o+2]*Q);
+  const H=new Map(),pt=new Map();
+  for(let t=0;t<nt;t++){const k=[0,1,2].map(i=>K(9*t+3*i));for(let i=0;i<3;i++){pt.set(k[i],9*t+3*i);const a=k[i],b=k[(i+1)%3];if(a!==b)H.set(a+'>'+b,(H.get(a+'>'+b)||0)+1);}}
+  const suiv=new Map();for(const [e,n] of H){const [a,b]=e.split('>');if(n===1&&!H.has(b+'>'+a)){const o=pt.get(a),q=pt.get(b);if(zone([P[o],P[o+1],P[o+2]])&&zone([P[q],P[q+1],P[q+2]]))suiv.set(a,b);}}
+  const ajout=[],vu=new Set();
+  for(const d of suiv.keys()){if(vu.has(d))continue;const L=[d];let c=suiv.get(d);while(c&&c!==d&&L.length<5&&suiv.has(c)){L.push(c);c=suiv.get(c);}
+    if(c!==d||L.length<3||L.length>4)continue;L.forEach(k=>vu.add(k));const R=L.slice().reverse();
+    for(let i=1;i<R.length-1;i++)ajout.push([R[0],R[i],R[i+1]].map(k=>{const o=pt.get(k);return [P[o],P[o+1],P[o+2]];}));}
+  if(!ajout.length)return 0;
+  const n2=nt+ajout.length;
+  for(const nom of Object.keys(g.attributes)){const at=g.getAttribute(nom);if(at.itemSize!==3||at.array.length!==9*nt)continue;const o=new Float32Array(9*n2);o.set(at.array);
+    ajout.forEach((T,k)=>{const b=9*(nt+k);if(nom==='position')T.forEach((q,i)=>o.set(q,b+3*i));
+      else if(nom==='normal'){const u=T[1].map((x,i)=>x-T[0][i]),v=T[2].map((x,i)=>x-T[0][i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;for(let i=0;i<3;i++)o.set(n.map(x=>x/l),b+3*i);}
+      else o.fill(1,b,b+9);});
+    g.setAttribute(nom,new THREE.BufferAttribute(o,3));}
+  if(g.groups.length){const G=g.groups[g.groups.length-1];G.count=3*n2-G.start;}
+  return ajout.length;}
 /* Souder les bords : dans la zone `zone`, les sommets qui bordent une arete ouverte (utilisee par un seul triangle) et qui sont
    distants de moins de eps d'un autre sommet de bord sont rendus identiques. Deux surfaces qui se rejoignent (tranche coupee
    sur le cercle de l'encoche, dessous) calculent le meme point a quelques µm pres. On garde le sommet le mieux place selon
@@ -3026,17 +3048,20 @@ function baton(L,l,y,ang){const f=new THREE.Shape(),q=l/2;
   f.moveTo(0,-q*1.15);f.lineTo(L-l*1.6,-q*.8);f.lineTo(L,0);f.lineTo(L-l*1.6,q*.8);f.lineTo(0,q*1.15);f.lineTo(0,-q*1.15);   /* pas de contrepoids visible : le canon rond couvre le depart */
   const g=new THREE.ExtrudeGeometry(f,{depth:.1,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1,curveSegments:16});
   g.rotateX(Math.PI/2);const m=new THREE.Mesh(g,argent);m.position.y=y;m.rotation.y=-ang;aig.add(m);}
-baton(6.8,.62,3.95,-Math.PI/2+10*Math.PI/6+Math.PI/36); baton(10.6,.5,4.12,-Math.PI/2+2*Math.PI/6);
+/* (08/12) HAUTEURS RONDA 762, AIGUILLAGE N° 4 (plan Ronda 3316.002) : appui cadran du mouvement a y 1,90 (tige y 0,90 = axe
+   de la couronne, 1,00 sous l'appui) ; roue des heures F 2,35 -> y 4,25, chaussee E 2,70 -> y 4,60 ; cadran maxi 2,00 sous
+   l'heure (y 3,90) et 2,25 sous la minute (y 4,15). Aiguille des heures 4,00-4,14, minutes 4,25-4,39 ; verre a 5,265. */
+baton(6.8,.62,4.12,-Math.PI/2+10*Math.PI/6+Math.PI/36); baton(10.6,.5,4.37,-Math.PI/2+2*Math.PI/6);
 // MOYEU (IMG_8443) : canon blanc de chaque aiguille (heure en dessous, plus large ; minute au-dessus),
 // fine rondelle laiton par-dessus avec le petit pivot au centre
-{const canonH=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,.18,48),argent);canonH.position.y=3.95;aig.add(canonH);
- const canonM=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.18,48),argent);canonM.position.y=4.13;aig.add(canonM);}
-const axe=new THREE.Mesh(new THREE.CylinderGeometry(.62,.64,.07,48),orRoseCache); axe.position.y=4.255; aig.add(axe);
-{const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.1,24),new THREE.MeshStandardMaterial({color:0x9a7a45,metalness:1,roughness:.35}));pivot.position.y=4.32;aig.add(pivot);}
+{const canonH=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,.18,48),argent);canonH.position.y=4.07;aig.add(canonH);
+ const canonM=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.18,48),argent);canonM.position.y=4.32;aig.add(canonM);}
+const axe=new THREE.Mesh(new THREE.CylinderGeometry(.62,.64,.07,48),orRoseCache); axe.position.y=4.445; aig.add(axe);
+{const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.1,24),new THREE.MeshStandardMaterial({color:0x9a7a45,metalness:1,roughness:.35}));pivot.position.y=4.52;aig.add(pivot);}
 // ARBRE DES AIGUILLES chrome : canon des heures D1,1 depuis sous le cadran, puis tube des minutes D0,76
 const chrome=new THREE.MeshStandardMaterial({color:0xeceef0,metalness:1,roughness:.05});
-{const canon=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,3.95-(C_Y-.4),32),chrome);canon.position.y=(3.95+C_Y-.4)/2;aig.add(canon);
- const tube=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.35,32),chrome);tube.position.y=4.0;aig.add(tube);} groupeCadran.add(aig);
+{const canon=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,4.07-(C_Y-.4),32),chrome);canon.position.y=(4.07+C_Y-.4)/2;aig.add(canon);
+ const tube=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.35,32),chrome);tube.position.y=4.2;aig.add(tube);} groupeCadran.add(aig);
 // (ancienne signature DELIGNY en image posee : remplacee par le logo en bossage, voir reliefCadran)
 false&&(function(){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');
   x.font='700 64px Helvetica, Arial';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#1d1f22';x.fillText('DELIGNY',256,52);
@@ -3162,16 +3187,16 @@ const couronne=new THREE.Group();
   const ng=toCreasedNormals(g,Math.PI/5);const m=new THREE.Mesh(ng,laitonCouronne);m.position.set(16.55,.9,0);couronne.add(m);
   const tube=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,1.6,40),laitonCouronne);tube.rotation.z=Math.PI/2;tube.position.set(15.8,.9,0);couronne.add(tube);
   monture.add(couronne);})();
-// VIS DE FOND = REFERENCE DU COMMERCE : ISO 4762 / DIN 912 M1,6 x 3 (tete cylindrique six pans creux),
-// cotes normalisees : tete dk 3,0 x k 1,6, six pans s 1,5 profondeur t 0,7, chanfrein de tete.
-// Plaque de 1,5 mm : tete normalisee (k 1,6) rectifiee a 1,0 pour affleurer dans le lamage D3,2 x 1,0. Inox A2 en standard ;
+// VIS DE FOND = REFERENCE DU COMMERCE (08/12, Baptiste : « preference torx ») : ISO 14580 M1,6 x 3, tete cylindrique
+// basse a empreinte Torx (six lobes) T5 : tete dk 3,0 x k 1,0, lobes A 1,42 / B 1,04, profondeur ~0,6. Elle affleure telle
+// quelle dans le lamage D3,2 x 1,0 du fond P9 (plus de tete ISO 4762 a rectifier). Inox A2 en stock ;
 // le laiton n'existe qu'en commande speciale : rendu laiton = finition demandee (inox PVD or possible).
 const visFond=new THREE.Group();
-(function(){const R=1.5,k=1.0,s6=1.5/Math.sqrt(3),t=.7,Y0=-3.72,lam=1.0;   // tete RECTIFIEE de 1,6 a 1,0 (reprise au tour) : affleurante dans le lamage de 1,0
-  const f=new THREE.Shape();f.absarc(0,0,R-.08,0,Math.PI*2,false);const h=new THREE.Path();
-  for(let q=0;q<=6;q++){const a=q*Math.PI/3+Math.PI/6,px=s6*Math.cos(a),pz=s6*Math.sin(a);q?h.lineTo(px,pz):h.moveTo(px,pz);}f.holes.push(h);
-  const anneau=new THREE.ExtrudeGeometry(f,{depth:t,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:3,curveSegments:64});
-  anneau.translate(0,0,.08);anneau.rotateX(-Math.PI/2);                       // y 0 = dessus de tete (cote poignet), vers +y = dans la piece
+(function(){const R=1.5,k=1.0,rA=.71,rB=.52,t=.6,Y0=-3.72,lam=1.0;   // ISO 14580 : tete k 1,0 d'origine, affleurante dans le lamage de 1,0 ; Torx T5 rA/rB = A/2, B/2
+  const f=new THREE.Shape();f.absarc(0,0,R-.025,0,Math.PI*2,false);const h=new THREE.Path();
+  for(let q=0;q<=240;q++){const a=2*Math.PI*q/240,c=Math.cos(6*a),r=(rA+rB)/2+(rA-rB)/2*c,px=r*Math.cos(a),pz=r*Math.sin(a);q?h.lineTo(px,pz):h.moveTo(px,pz);}f.holes.push(h);   /* six lobes arrondis (profil Torx) */
+  const anneau=new THREE.ExtrudeGeometry(f,{depth:t,bevelEnabled:true,bevelThickness:.03,bevelSize:.025,bevelSegments:2,curveSegments:64});
+  anneau.translate(0,0,.03);anneau.rotateX(-Math.PI/2);                       // y 0 = dessus de tete (cote poignet), vers +y = dans la piece
   /* POLYGONES QUI SAUTILLENT AU FOND DU SIX PANS (corrige le 12/10/2026).
      Le cone de l'empreinte etait ferme par un disque a sa base, exactement a
      y = t+0,08, et `reste` ci-dessous ouvre son profil par un disque plat a
@@ -3181,9 +3206,9 @@ const visFond=new THREE.Group();
      fond de cone, qui n'etait de toute facon jamais visible : on regarde le
      cone par l'exterieur, en plongeant dans l'empreinte. Aucun trou n'apparait,
      le disque de `reste` occupe deja cette place. */
-  const fond6=new THREE.CylinderGeometry(0,s6,.3,6,1,true);fond6.translate(0,t+.08+.15,0);fond6.rotateY(Math.PI/6);
-  const reste=new THREE.LatheGeometry([[0,t+.08],[R,t+.08],[R,k],[.8,k],[.8,k+3],[.7,k+3.1],[0,k+3.1]].map(([r,y])=>new THREE.Vector2(r,y)),64);
-  for(const [x,z] of [[9.51,10.83],[-9.51,10.83],[9.51,-10.83],[-9.51,-10.83]]){const g=new THREE.Group();
+  const fond6=new THREE.CylinderGeometry(0,rB,.3,48,1,true);fond6.translate(0,t+.06+.15,0);
+  const reste=new THREE.LatheGeometry([[0,t+.06],[R,t+.06],[R,k],[.8,k],[.8,k+3],[.7,k+3.1],[0,k+3.1]].map(([r,y])=>new THREE.Vector2(r,y)),64);
+  for(const [x,z] of [[9.51,10.94],[-9.51,10.94],[9.51,-10.94],[-9.51,-10.94]]){const g=new THREE.Group();
     for(const geo of [anneau,fond6,reste])g.add(new THREE.Mesh(geo,laitonCouronne));
     g.rotation.y=.35*(x>0?1:2)+(z>0?.4:0);g.position.set(x,Y0+lam-k+.02,z);visFond.add(g);}   // tete en appui au fond du lamage (D3,2 x 1,0 dans le STL depuis le 19/11), enfoncee de 0,02 mm : plus de face coplanaire
   monture.add(visFond);})();
@@ -3362,7 +3387,7 @@ const bracelet=new THREE.Group();
 //  - aretes vives : pas >= 0,8 mm, facettes <= 60° (au pas de 0,4 et 1,2 mm de relief : aiguilles a 85°, coupantes) ;
 //  - cadran : relief sous les aiguilles avec 0,15 mm de jeu (aiguilles montees si besoin, 1,6 mm maxi sous le verre).
 const FAB={detail:.3,fins:5,grain:.12,ep:.6,pasArete:.8,penteArete:60,jeu:.15,aigMax:1.6};
-const AIG_FIXE=.8;   // aiguilles Ronda 763 standard : 0,8 mm au-dessus du cadran, JAMAIS deplacees
+const AIG_FIXE=.8;   // (08/12) Ronda 762 aiguillage 4 : heure a 0,90 au-dessus du cadran (Ronda autorise 0,80 de relief) ; on garde 0,8 - 0,15 de jeu = 0,65 de relief maxi, JAMAIS deplacees
 // hauteur mini d'un index rapporte (baton pose, sphere, strates) ou incorpore (+0,18) : reservee sous les aiguilles
 function indexMini(){const s=styleIndex();return [0,1,2].includes(s)?.1:s===3?.18:0;}
 // hauteur disponible pour les index rapportes : du sommet du decor jusqu'a 0,15 mm sous les aiguilles
@@ -3730,7 +3755,7 @@ const TARIFS={
 const NIVEAUX_POLI={poli:{nom:'Poli',prix:1,rp:1}};   // (19/11, Baptiste) un seul niveau : poli (ni satine ni miroir)
 state.niveauPoli='poli';
 // composants hors impression : ordre de grandeur pour une piece unique
-const COMPOSANTS=[['Mouvement quartz suisse',25],['Verre saphir',35],['Bracelet cuir de pomme + boucle laiton',60],['Couronne, tube, 8 vis laiton',15],['Assemblage et contrôle',40]];
+const COMPOSANTS=[['Mouvement quartz suisse Ronda 762 Swiss Made',25],['Verre saphir',35],['Bracelet cuir de pomme + boucle laiton',60],['Couronne, tube, 8 vis laiton',15],['Assemblage et contrôle',40]];
 // PRIX DE VENTE (12/10) : DELIGNY R&D (SASU) est en FRANCHISE EN BASE de TVA (art. 293 B CGI) : elle ne facture pas
 // la TVA (prix TTC = prix HT) mais NE RECUPERE PAS celle de ses achats -> les achats comptent TTC (x1,2). Assemblage =
 // temps interne (pas de TVA). Paiement Mollie carte 1,8 % + 0,25 EUR. IS 15 % jusqu'a 42 500 EUR de benefice/an.
@@ -3834,7 +3859,7 @@ let mFond=null,mGravure=null;state.gravurePerso='';
 // texte de la gravure (12/10, mise en page de Baptiste) : [texte, hauteur mm, graisse, espace AVANT en mm]
 const MAT_GRAVURE={alu:'ALUMINIUM',titane:'TITANIUM',inox:'STEEL 316L',bronze:'BRONZE',laiton:'BRASS',laitonOr:'GOLD PLATED BRASS',laitonRose:'ROSE GOLD PLATED BRASS',
   rhodiumBlanc:'RHODIUM PLATED BRASS',rhodiumNoir:'BLACK RHODIUM PLATED BRASS',argent:'SILVER 925',or18:'GOLD 18 CT 750',or18Rose:'ROSE GOLD 18 CT 750',or18Blanc:'WHITE GOLD 18 CT 750',or14:'GOLD 14 CT 585',or14Rose:'ROSE GOLD 14 CT 585',or14Blanc:'WHITE GOLD 14 CT 585',platine:'PLATINUM 950'};
-const ADRESSE_GRAVURE='231 RUE SAINT-HONORE 75001 PARIS',MOUVEMENT_REF='ETA';   /* (06/11, Baptiste : « mouvement suisse ETA ») ; la cote du logement reste celle du calibre 6 3/4 x 8''' */   // calibre 6 3/4 x 8''' de la Montre T
+const ADRESSE_GRAVURE='231 RUE SAINT-HONORE 75001 PARIS',MOUVEMENT_REF='Ronda 762 Swiss Made';   /* (08/12, Baptiste : « remplace ETA par Ronda 762 Swiss Made partout » ; ETA n'a pas de 2 aiguilles en 6 3/4 x 8) ; la cote du logement reste celle du calibre 6 3/4 x 8''' */   // calibre 6 3/4 x 8''' de la Montre T
 // poinçon de maitre (or 18 ct) : initiales du fabricant DELIGNY R&D + symbole ; a faire insculper au bureau de garantie
 const POINCON_MAITRE={lettres:'DR',symbole:'✦'};
 // (13/10, Baptiste : « lettres plus grandes et plus grasses, garde tout, utilise l'espace entre les vis ») : TOUT en
@@ -3844,10 +3869,17 @@ const POINCON_MAITRE={lettres:'DR',symbole:'✦'};
 const POLICE_FOND='"Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif',CAP_EM=.708,CAP_MINI=1.4;
 const _mesF=document.createElement('canvas').getContext('2d');
 function largeurEm(t,w=600){_mesF.font=`${w} 100px ${POLICE_FOND}`;return _mesF.measureText(t).width/100;}   // largeur en em
-function lignesGravure(){const m=state.matieres,ids=[...new Set([m.boitier,m.lunette,m.cadran,fondMat()])],P=window._prixCourant,an=new Date().getFullYear();
+/* ligne libre du client : en deux lignes (coupe au milieu, a l'espace le plus proche) des le niveau 3 */
+function persoLignes(t,niv){if(niv<3||t.length<8)return [t];const m=t.length>>1;let c=-1;for(let d=0;d<m;d++){if(t[m+d]===' '){c=m+d;break;}if(t[m-d]===' '){c=m-d;break;}}
+  if(c<0)c=m;return [t.slice(0,c).trim(),t.slice(c).trim()].filter(Boolean);}
+function lignesGravure(niv=0){const m=state.matieres,ids=[...new Set([m.boitier,m.lunette,m.cadran,fondMat()])],P=window._prixCourant,an=new Date().getFullYear();
   const perso=(state.gravurePerso||'').trim();   /* ligne libre du client (facultative) */
   // materiaux : regroupes tant que la ligne tient au milieu du fond (24 mm) en capitales de 1,45 mm
-  const mats=ids.map(i=>MAT_GRAVURE[i]||i.toUpperCase()),lm=[];for(const t of mats){const q=lm.length?lm[lm.length-1]+' / '+t:null;
+  /* (23/11, Baptiste : « le fond est parfois sans aucune inscription ») placerGravure() renvoyait null quand les lignes
+     de matieres ne tenaient pas (4 matieres differentes, noms longs) : plus aucun texte. Repli par niveaux, jamais de fond vide :
+     niv 1 noms abreges, niv 2 + espaces resserres, niv 3 + matieres reduites a une ligne par famille (voir majGravure). */
+  const ABR=t=>niv>=1?t.replace('BLACK ','BLK ').replace('PLATED','PL.'):t;
+  const mats=ids.map(i=>ABR(MAT_GRAVURE[i]||i.toUpperCase())),lm=[];for(const t of mats){const q=lm.length?lm[lm.length-1]+' / '+t:null;
     if(q&&largeurEm(q)*1.45/CAP_EM<=24)lm[lm.length-1]=q;else lm.push(t);}
   // (13/10, Baptiste) lettres EN RELIEF (embossees, plus creusees) et moins grasses : graisse 600 a l'ecran = Avenir Heavy
   // de fabrication (trait 0,126 em, soit 0,25 mm a 1,4 mm de capitale)
@@ -3857,9 +3889,9 @@ function lignesGravure(){const m=state.matieres,ids=[...new Set([m.boitier,m.lun
   /* (21/10) marque 1,9 et lignes 1,45 : a 2,2 / 1,5 la marque et les lignes longues allaient d'un bord a l'autre (24,5 mm
      sur une face de 26) ; ici la plus longue fait ~23,5 mm, marge visible des deux cotes, tailles identiques par bloc */
   const L=[['DELIGNY WATCH',1.9,600,0,CAP_MINI],
-    ...(perso?[[perso,1.45,600,1.1,CAP_MINI]]:[]),
-    ['SWISS QUARTZ',1.45,600,2.0,CAP_MINI],['ASSEMBLED IN FRANCE',1.45,600,.6,CAP_MINI],   /* (21/10) 2,0 mm entre les blocs : trois groupes nets */
-    ...lm.map((t,k)=>[t,1.45,600,k?.6:2.0,CAP_MINI]),[(P?'CR '+P.cr:'CR …')+' / '+an,1.45,600,.6,CAP_MINI]];
+    ...(perso&&niv<4?persoLignes(perso,niv).map((t,k)=>[t,1.45,600,k?.45:(niv>=2?.6:1.1),CAP_MINI]):[]),
+    ['SWISS QUARTZ',1.45,600,niv>=2?1.2:2.0,CAP_MINI],['ASSEMBLED IN FRANCE',1.45,600,niv>=2?.45:.6,CAP_MINI],   /* (21/10) 2,0 mm entre les blocs : trois groupes nets */
+    ...lm.map((t,k)=>[t,1.45,600,k?(niv>=2?.45:.6):(niv>=2?1.2:2.0),CAP_MINI]),[(P?'CR '+P.cr:'CR …')+' / '+an,1.45,600,niv>=2?.45:.6,CAP_MINI]];
   return {L,or:ids.some(i=>ORS.includes(i))};}
 // face plate du fond : demi-largeur libre (entre les vis, hors arrondis) mesuree sur media/fond_vierge.stl, z = -14,5..14,5 par 0,25
 const FOND_DEMI=[0.0, 2.8, 9.4, 10.0, 10.4, 10.8, 11.1, 11.4, 11.6, 11.9, 9.2, 8.6, 8.5, 8.3, 8.3, 8.3, 8.3, 8.4, 8.6, 9.1, 13.1, 13.1, 13.2, 13.2, 13.3, 13.3, 13.4, 13.4, 13.4, 13.5, 13.5, 13.5, 13.5, 13.6, 13.6, 13.6, 13.6, 13.6, 13.6, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.6, 13.6, 13.6, 13.6, 13.6, 13.6, 13.5, 13.5, 13.5, 13.5, 13.4, 13.4, 13.4, 13.3, 13.3, 13.2, 13.2, 13.1, 13.1, 8.8, 8.6, 8.4, 8.3, 8.3, 8.3, 8.4, 8.5, 8.8, 9.2, 11.8, 11.6, 11.3, 11.1, 10.7, 10.4, 9.8, 9.4, 0.0, 0.0];
@@ -3875,7 +3907,7 @@ function largeurFond(a,b){let m=99;for(let z=a;z<=b+1e-6;z+=.125)m=Math.min(m,de
 /* (21/10, Baptiste : « CR doit arriver au meme niveau que DELIGNY par rapport a la vis ; le cadre doit tomber entre les
    deux vis, sur l'axe ») : le TEXTE seul est centre (meme distance marque / vis du haut et CR / vis du bas) ; le cadre
    des poinçons est pose sur l'axe des deux vis du bas (z = VIS_Z, centre), hors du calcul du centrage. */
-const VIS_Z=10.83;
+const VIS_Z=10.94;   /* (08/12) axes des vis = taraudages de la carrure (+-9,51 ; +-10,94), fond P9 refait dans Inventor */
 function placerGravure(L,or){const Y0=-13.4,Y1=13.4,CAD=1.6,GCAD=.45,cadre0=VIS_Z-CAD/2;
   const we=L.map(([t,,w])=>largeurEm(t,w)/CAP_EM);
   for(let s=1;s>=.5;s-=.01){let H=L.map(([,h0,,,hmin])=>Math.max(hmin,h0*s));
@@ -3889,10 +3921,13 @@ function placerGravure(L,or){const Y0=-13.4,Y1=13.4,CAD=1.6,GCAD=.45,cadre0=VIS_
         const out=L.map(([t,,w],k)=>({t,w,h:H[k],base:pos[k]+H[k],lmax:+largeurFond(pos[k],pos[k]+H[k]).toFixed(2)}));
         return {out,cadre,bas:or?cadre+CAD:y};}}}
   return null;}
-function majGravure(){if(!mFond)return;const {L,or}=lignesGravure(),W=28,H=29,PX=2048,PY=Math.round(PX*H/W),k=PX/W;
+function majGravure(){if(!mFond)return;let niv=0,lg=lignesGravure(0),plc=placerGravure(lg.L,lg.or);
+  while(!plc&&niv<4){niv++;lg=lignesGravure(niv);plc=placerGravure(lg.L,lg.or);}   /* jamais de fond sans texte : voir lignesGravure */
+  window._niveauGravure=plc?niv:-1;
+  const {L,or}=lg,W=28,H=29,PX=2048,PY=Math.round(PX*H/W),k=PX/W;
   const cle=JSON.stringify(L)+or;if(mGravure&&mGravure.userData.cle===cle){majTeinteGravure();return;}
   const c=document.createElement('canvas');c.width=PX;c.height=PY;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,PX,PY);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';
-  const pl=placerGravure(L,or)||{out:[],cadre:null};const items=[];
+  const pl=plc||{out:[],cadre:null};const items=[];
   const cT=document.createElement('canvas');cT.width=PX;cT.height=PY;const xT=cT.getContext('2d');xT.fillStyle='#000';xT.fillRect(0,0,PX,PY);xT.fillStyle='#fff';xT.textAlign='center';xT.textBaseline='alphabetic';
   for(const o of pl.out){const em=o.h/CAP_EM;items.push({t:o.t,em:+em.toFixed(3),gras:true,z:+o.base.toFixed(3),lmax:o.lmax});
     xT.font=`${o.w} ${Math.round(em*k)}px ${POLICE_FOND}`;{const lw=xT.measureText(o.t).width/k;if(lw>o.lmax){xT.font=`${o.w} ${Math.round(em*k*o.lmax/lw)}px ${POLICE_FOND}`;}}   /* comme Blender : jamais plus large que la place libre */
@@ -4840,8 +4875,8 @@ function demanderCommande(){const nc=nonCommandable();if(nc){alert(nc);return;}c
     'Lunette : '+M(P.il)+', '+lm.nom+(decor?' « '+decor+' »':'')+(lm.r.finition?', finition '+fin:'')+(tranchePolie('lunette')?', tranche polie':', tranche brute'),
     'Cadran : '+M(P.ic)+', '+cm.nom+(state.cadranFin?', poli intégral':', brut, arêtes cassées'),
     'Index : '+idx.replace(/^Index : /,''),
-    'Fond : embossé '+lignesGravure().L.map(l=>l[0]).join(' · '),
-    'Mouvement : quartz suisse. Bracelet : cuir de pomme, boucle déployante laiton.',
+    'Fond : embossé '+lignesGravure(Math.max(0,window._niveauGravure||0)).L.map(l=>l[0]).join(' · '),
+    'Mouvement : quartz suisse Ronda 762 Swiss Made. Bracelet : cuir de pomme, boucle déployante laiton.',
     'Pièces imprimées en '+(ORIGINES[P.origine]||ORIGINES.chine).nom+', assemblée en France.','',
     'Prix indicatif affiché : '+eur(P.PV)+', sans engagement. Prix et délai à confirmer par devis.'].join('\n');
   // La configuration est ENREGISTREE (« Mes configurations ») sous le nom de la demande, et jointe
