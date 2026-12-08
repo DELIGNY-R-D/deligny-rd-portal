@@ -508,6 +508,7 @@
     const notes = [];
     if (!o.cartouche) notes.push("Pas encore de cartouche au dos : l'œuvre n'est pas signée.");
     if (!o.image_redressee) notes.push("Image à recadrer : la 3D montre la photo telle qu'elle a été prise.");
+    if (o.deformation != null && Math.abs(o.deformation) > 2) notes.push("Proportions : l'image est étirée de " + (o.deformation > 0 ? "+" : "") + o.deformation + " % sur le tableau (atelier › Zoom, recadrage, pose sur le tableau).");
     $("cNote").textContent = notes.join(" ");
     // Extrait de l'intention et lien vers le certificat (galerie publique)
     $("cIntention").textContent = o.intention || ""; $("cIntention").hidden = !o.intention;
@@ -561,6 +562,48 @@
         <span class="pastille ${o.statut === "publié" ? "publie" : ""}">${esc(o.statut)}</span></div></button>`).join("");
     document.querySelectorAll(".oeuvre").forEach(b => b.addEventListener("click", () => choisir(+b.dataset.i)));
   }
+  // ---------- bibliothèque : galeries (artistes) et œuvres par thème ----------
+  const SANS_THEME = "Sans thème";
+  const themeDe = o => (o.collection || "").trim() || SANS_THEME;
+  let VOLET = "galeries";
+  function carteOeuvre(o, i) {
+    return `<button type="button" class="carte-b" data-ouvrir="${i}"><img src="${esc(o.photo)}" alt="" loading="lazy">
+      <div class="t">${esc(o.titre || (o.titres_proposes || [])[0] || "Sans titre")}</div>
+      <div class="m">${esc(artisteDe(o))}${o.dimensions ? " · " + esc(o.dimensions) : ""}${o.numero_serie ? " · " + esc(o.numero_serie) : ""}</div></button>`;
+  }
+  function rendreBiblio() {
+    document.querySelectorAll("#biblio .volets button").forEach(b => b.setAttribute("aria-pressed", b.dataset.volet === VOLET));
+    let html = "";
+    if (VOLET === "galeries") {
+      html = `<div class="grille">` + nomsArtistes().map(n => {
+        const oeuvres = ITEMS.map((o, i) => [o, i]).filter(([o]) => artisteDe(o) === n);
+        const themes = [...new Set(oeuvres.map(([o]) => themeDe(o)).filter(t => t !== SANS_THEME))];
+        return `<button type="button" class="carte-b" data-galerie="${esc(n)}"><div class="mosaique">${
+          oeuvres.slice(0, 4).map(([o]) => `<img src="${esc(o.photo)}" alt="" loading="lazy">`).join("")}</div>
+          <div class="t">${esc(n)}</div><div class="m">${oeuvres.length} œuvre${oeuvres.length > 1 ? "s" : ""}${themes.length ? " · " + esc(themes.join(", ")) : ""}</div></button>`;
+      }).join("") + `</div>`;
+    } else {
+      const themes = [...new Set(ITEMS.map(themeDe))].sort((a, b) => a === SANS_THEME ? 1 : b === SANS_THEME ? -1 : a.localeCompare(b, "fr"));
+      html = themes.map(t => {
+        const oeuvres = ITEMS.map((o, i) => [o, i]).filter(([o]) => themeDe(o) === t);
+        return `<h3>${esc(t)} <small>${oeuvres.length} œuvre${oeuvres.length > 1 ? "s" : ""}</small></h3><div class="grille">${oeuvres.map(([o, i]) => carteOeuvre(o, i)).join("")}</div>`;
+      }).join("");
+    }
+    $("biblioContenu").innerHTML = html || `<p class="aide">Aucune œuvre publiée pour le moment.</p>`;
+    document.querySelectorAll("#biblioContenu [data-ouvrir]").forEach(b => b.addEventListener("click", () => { ouvrirBiblio(false); choisir(+b.dataset.ouvrir); }));
+    document.querySelectorAll("#biblioContenu [data-galerie]").forEach(b => b.addEventListener("click", () => {
+      ouvrirBiblio(false); rendreListe(b.dataset.galerie);
+      const k = ITEMS.findIndex(o => artisteDe(o) === b.dataset.galerie); if (k >= 0) choisir(k);
+    }));
+  }
+  function ouvrirBiblio(etat) {
+    $("biblio").hidden = !etat; $("biblioBouton").setAttribute("aria-expanded", etat);
+    if (etat) { rendreBiblio(); $("biblio").scrollTop = 0; }
+  }
+  $("biblioBouton").addEventListener("click", () => ouvrirBiblio($("biblio").hidden));
+  $("biblioFermer").addEventListener("click", () => ouvrirBiblio(false));
+  document.querySelectorAll("#biblio .volets button").forEach(b => b.addEventListener("click", () => { VOLET = b.dataset.volet; rendreBiblio(); }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("biblio").hidden) ouvrirBiblio(false); });
   fetch("data.json?v=534bedea").then(r => r.json()).then(d => {
     ITEMS = d.items || [];
     let dep = 0; try { const m = localStorage.getItem("galerie.choix"); const k = ITEMS.findIndex(o => o.id === m); if (k >= 0) dep = k; } catch (e) {}
