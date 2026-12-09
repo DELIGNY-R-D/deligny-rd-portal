@@ -66,6 +66,12 @@
       if (permis) cadre.setAttribute('allow', permis);
       hote.textContent = '';
       hote.appendChild(cadre);
+      var cadreRef = cadre;
+      window.addEventListener('message', function (e) {
+        if (e.origin !== location.origin || e.source !== cadreRef.contentWindow) return;
+        var d = e.data;
+        if (d && d.deligny === 'hauteur-demo' && d.h > 200) cadreRef.style.setProperty('height', d.h + 'px', 'important');
+      });
     }, { once: true });
 
     // Le <noscript> reste dans le document pour les navigateurs sans script ;
