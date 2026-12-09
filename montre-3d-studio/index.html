@@ -81,7 +81,11 @@ body.sans-reglages #badge{display:none;}
 .choixOrigine{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px;}.choixOrigine button{text-align:left;border:1.5px solid var(--sep);background:var(--bg1);border-radius:10px;padding:8px 10px;cursor:pointer;font:12px var(--font);color:var(--txt);}.choixOrigine button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;}.choixOrigine b{display:block;font-size:13px;}.choixOrigine small{color:var(--dim);}
 #badge:not([hidden])~#fabNote{bottom:56px;}   /* explicite : le bandeau ne sort que sur defaut */
 
-#charge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim2);font-size:13px;pointer-events:none;}
+#charge{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:var(--dim2);font-size:13px;pointer-events:none;}
+#charge[hidden]{display:none;}
+#chargeTxt{font-variant-numeric:tabular-nums;text-align:center;}
+#chargeBarre{width:min(220px,60%);height:3px;border-radius:2px;background:var(--sep);overflow:hidden;}
+#chargeBarre i{display:block;height:100%;background:var(--acc);transform-origin:left center;transform:scaleX(0);}   /* transform : s'anime meme quand le calcul occupe le thread principal */
 .note{font-size:11.5px;color:var(--dim2);margin-top:6px;}
 .br textarea{width:100%;height:52px;resize:none;padding:7px 9px;border-radius:9px;border:1px solid var(--sep);background:var(--bg1);font:12.5px var(--font);margin:6px 0;}
 .br img{width:100%;border-radius:9px;margin-top:6px;border:1px solid var(--sep);}
@@ -315,7 +319,7 @@ html.embarque .resume{display:none}
     <div class="note">Lunette : relief jusqu'à 1,5 mm. Cadran : relief jusqu'à 0,65 mm (0,55 avec des index rapportés), sous les aiguilles fixes à 0,8 mm.</div>
   </section>
 </aside>
-<div id="vue"><button id="basculeReglages" type="button" aria-pressed="false" title="Afficher ou masquer le panneau de personnalisation">Masquer les modifications</button><div id="charge">Chargement du boîtier…</div><div id="badge" hidden></div><div id="fabNote" hidden role="status"></div></div>
+<div id="vue"><button id="basculeReglages" type="button" aria-pressed="false" title="Afficher ou masquer le panneau de personnalisation">Masquer les modifications</button><div id="charge"><div id="chargeTxt">Chargement de la montre… 0 %</div><div id="chargeBarre"><i></i></div></div><div id="badge" hidden></div><div id="fabNote" hidden role="status"></div></div>
 </main>
 
 <script type="module">
@@ -2912,7 +2916,8 @@ function parSecteur(T,dim,c,th){const K=T.length/dim,u=((th+Math.PI)/(2*Math.PI)
 // ENCOCHE DE COURONNE dans la lunette (IMG_8435) : le logement rond de la couronne se prolonge dans
 // la lunette. Cercle centre sur l'axe du tube (y 0,90, z 0), rayon 3,05 (largeur +-2,4 au plan de
 // joint, comme le logement du boitier), fond au plan du logement x 16,5.
-const ENC_Y=.9,ENC_R=2.6,ENC_X=16.5;   // logement de couronne RECOUPE dans carrure.stl (08/10) : cylindre net D5,2 coaxial au tube, meme cercle pour la lunette
+const ENC_Y=.9,ENC_R=2.9,ENC_X=16.5;   // (08/12 V10) R 2,9 : couronne vissee standard Boley 833390559 D5,5 (jeu 0,15)
+   // logement de couronne RECOUPE dans carrure.stl (08/10) : cylindre net D5,2 coaxial au tube, meme cercle pour la lunette
 const dansEncoche=(x,y,z)=>x>0&&(y-ENC_Y)**2+z*z<ENC_R*ENC_R;
 // paroi de l'encoche lissee sur ~0,15 mm le long du cercle (sinon elle suit la grille en escalier)
 function encoche(r,th,y){const x=r*Math.cos(th),z=r*Math.sin(th);if(x<=ENC_X)return r;const d=ENC_R-Math.hypot(y-ENC_Y,z),t=d>0?1:0;   /* arete vive, sans conge (marche franche : meme regle que la tranche exacte) */
@@ -3026,15 +3031,20 @@ function filetJonction(){if(mJoint){monture.remove(mJoint);mJoint.geometry.dispo
   mJoint=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x0c0c0d,roughness:.7,metalness:0,side:THREE.DoubleSide}));monture.add(mJoint);}
 
 // verre
-const verre=new THREE.Mesh(new THREE.CylinderGeometry(15,15,1.2,128),
+// (08/12 V10) verre saphir plat standard D29,3 x 1,2 dans un joint I-ring Boley 30,00 x 29,30 x 0,80 (alesage lunette D30,0 inchange)
+const R_VERRE=14.65;   // D29,3 : I-ring Boley 30,00 x 29,30 x 0,80
+const verre=new THREE.Mesh(new THREE.CylinderGeometry(R_VERRE,R_VERRE,1.2,128),
   // pas de « transmission » : three.js la calcule dans une image reduite, ce qui
   // rend flou tout ce qu'on voit a travers (cadran, aiguilles). Verre net + reflets.
   new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0,transparent:true,opacity:.14,clearcoat:0,ior:1.77,reflectivity:.2,specularIntensity:.1,envMapIntensity:.15,   /* 30 % du reflet : en incidence rasante il saturait en blanc */depthWrite:false})   /* saphir : reflets nets de l'environnement */);
 verre.position.y=5.865; groupeLunette.add(verre);
+const jointVerre=new THREE.Mesh(new THREE.CylinderGeometry(15,15,.8,128,1,true),new THREE.MeshStandardMaterial({color:0x111112,roughness:.6,metalness:0,side:THREE.DoubleSide}));
+{const jv=new THREE.Mesh(new THREE.RingGeometry(R_VERRE,15,128),jointVerre.material);jv.rotation.x=-Math.PI/2;jv.position.y=.4;jointVerre.add(jv);}
+jointVerre.position.y=5.665;groupeLunette.add(jointVerre);
 // REFLET DU VERRE : une couche « miroir » additive juste sous la face du dessus. Metal noir a 18 %
 // = la reflectance d'un saphir sous incidence moyenne ; additive : elle ajoute le reflet de
 // l'environnement sans voiler le cadran (le verre transparent, lui, ne reflechissait presque rien).
-const refletVerre=new THREE.Mesh(new THREE.CircleGeometry(15,128),new THREE.MeshStandardMaterial({color:0x2e2e2e,metalness:1,roughness:.02,
+const refletVerre=new THREE.Mesh(new THREE.CircleGeometry(R_VERRE,128),new THREE.MeshStandardMaterial({color:0x2e2e2e,metalness:1,roughness:.02,
   envMapIntensity:.07,   /* reflet plafonne ~30 % : la boite a lumiere du HDRI est tres intense et saturait en blanc */transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
 refletVerre.rotation.x=-Math.PI/2;refletVerre.position.y=6.462;groupeLunette.add(refletVerre);
 // aiguilles a 10 h 10
@@ -3162,9 +3172,9 @@ for(const [f,mat,yoff] of [['media/carrure.stl',alu,0],['media/fond_vierge.stl',
          pour faire un trait d'encre. */
       const gl=assombrirCreux(uvBoite(toCreasedNormals(g,Math.PI/6)), .32, .9)   /* (12/10) fond des lettres plus sombre (demande de Baptiste) ; borne .32 et pas .30 : le fond des lettres est a 0,30000001 de la face, une borne a .30 l'excluait tout entier */;m=new THREE.Mesh(gl,brutGrave);m.userData.brutMat=brutGrave;BRUTS.push(m);mFond=m;setTimeout(appliquerMatieres,0);setTimeout(majGravure,0);}
     m.userData.fixe=yoff;monture.add(m);
-    if(++pieces===2){window._piecesOK=true;verifierPret();}},undefined,()=>{const ch=document.getElementById('charge');
+    if(++pieces===2){window._piecesOK=true;chantierFait('stl');verifierPret();}},undefined,()=>{const ch=document.getElementById('chargeTxt');
     if(++essai<5){if(ch)ch.textContent='Chargement du boîtier… (nouvel essai '+essai+'/4)';setTimeout(charger,1500*essai);return;}
-    if(ch)ch.textContent='Boîtier introuvable (media/*.stl) : recharge la page ; la lunette et le cadran restent modifiables.';renderer.domElement.style.opacity='1';});
+    if(ch)ch.textContent='Boîtier introuvable (media/*.stl) : recharge la page ; la lunette et le cadran restent modifiables.';renderer.domElement.style.opacity='1';chantier.actif=false;studioPret=true;});
   charger();}
 
 // VIS LATERALES : 4 vis sans tete M2 en laiton, six pans creux (cle 0,9), bout pointeau, qui
@@ -3176,16 +3186,18 @@ const laitonCouronne=new THREE.MeshStandardMaterial({color:0xd4ac5c,metalness:1,
 // plan a x 16,5 (z +-2,4, y -1,23..2,63) : couronne D4,5 cannelee (IMG_8435) (24 cannelures), face bombee, tube D2,3
 // dans le trou ; depasse la tranche (x 18,4) de 0,8 mm.
 const couronne=new THREE.Group();
+// (08/12 V10) couronne VISSEE standard D5,5 (Boley 833390559, tap 0,90, tube D2,50) : profil D4,5 mis a l'echelle radiale 5,5/4,5
+const KR_COUR=2.75/2.25;
 (function(){const NA=360,prof=[[0,0],[0,1.95],[.08,2.25],[.13,2.25],[.19,2.25],[.25,2.25],[.3,2.25],[2.2,2.25],[2.25,2.23],[2.3,2.18],[2.34,2.13],[2.38,2.08],[2.52,1.65],[2.6,.95],[2.63,0]],K=prof.length,pos=[];
   /* (13/10) les cannelures NAISSENT et MEURENT en douceur (profondeur en rampe sur 0,2 mm a chaque bout) : la rangee
      lisse collee a la rangee cannelee faisait des dents au bord de la couronne */
   const amp=t=>t<=.08||t>=2.38?0:t<.3?.13*sm(.08,.3,t):t<=2.2?.13:.13*(1-sm(2.2,2.38,t));
   for(let i=0;i<=NA;i++){const a=2*Math.PI*i/NA,fl=.5+.5*Math.cos(24*a);   // cannelures arrondies (plus de dents de scie)
-    for(const [t,r] of prof){const cannele=r-amp(t)*(1-fl);pos.push(t,cannele*Math.cos(a),cannele*Math.sin(a));}}
+    for(const [t,r0] of prof){const r=r0*KR_COUR,cannele=r-amp(t)*KR_COUR*(1-fl);pos.push(t,cannele*Math.cos(a),cannele*Math.sin(a));}}
   const I=[];for(let i=0;i<NA;i++)for(let k=0;k<K-1;k++){const a=i*K+k,b=(i+1)*K+k;I.push(a,b,a+1,b,b+1,a+1);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(I);
   const ng=toCreasedNormals(g,Math.PI/5);const m=new THREE.Mesh(ng,laitonCouronne);m.position.set(16.55,.9,0);couronne.add(m);
-  const tube=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,1.6,40),laitonCouronne);tube.rotation.z=Math.PI/2;tube.position.set(15.8,.9,0);couronne.add(tube);
+  const tube=new THREE.Mesh(new THREE.CylinderGeometry(1.24,1.24,1.6,40),laitonCouronne);tube.rotation.z=Math.PI/2;tube.position.set(15.8,.9,0);couronne.add(tube);
   monture.add(couronne);})();
 // VIS DE FOND = REFERENCE DU COMMERCE (08/12, Baptiste : « preference torx ») : ISO 14580 M1,6 x 3, tete cylindrique
 // basse a empreinte Torx (six lobes) T5 : tete dk 3,0 x k 1,0, lobes A 1,42 / B 1,04, profondeur ~0,6. Elle affleure telle
@@ -3456,17 +3468,18 @@ function noteFab(piece,txt){const e=document.getElementById('fabNote');if(!e)ret
   e.hidden=true;e.textContent='';if(t.length)console.info('Limite de fabrication : '+t.join(' · '));}
 const _fabT={};
 function planifierFab(piece,notes){if(notes&&notes.length)noteFab(piece,notes.join(' ; '));
+  if(chantier.actif)chantier.fait[(piece==='lunette'?'ctlL':'ctlC')]=false;
   clearTimeout(_fabT[piece]);_fabT[piece]=setTimeout(()=>{let msg=null;try{msg=rendreFabricable(piece);}catch(e){console.warn('controle fab',e);}
     /* (13/10) une seule correction par changement : si la piece corrigee echoue encore, on s'arrete (sinon boucle sans fin) */
-    if(msg&&_fabGarde[piece]){delete _fabGarde[piece];console.warn('controle fab : correction sans effet, arret',msg);return;}
-    if(msg){noteFab(piece,msg);_fabGarde[piece]=true;try{panneau(piece);}catch(e){}reconstruire(piece);}
-    else if(_fabGarde[piece])delete _fabGarde[piece];   // reconstruction issue de la correction : la note reste affichee
-    else if(!(notes&&notes.length))noteFab(piece,null);},700);}
+    if(msg&&_fabGarde[piece]){delete _fabGarde[piece];console.warn('controle fab : correction sans effet, arret',msg);chantierFait((piece==='lunette'?'ctlL':'ctlC'));return;}
+    if(msg){noteFab(piece,msg);_fabGarde[piece]=true;try{panneau(piece);}catch(e){}if(chantier.actif)chantier.fait[piece]=false;reconstruire(piece);}
+    else{if(_fabGarde[piece])delete _fabGarde[piece];   // reconstruction issue de la correction : la note reste affichee
+      else if(!(notes&&notes.length))noteFab(piece,null);chantierFait((piece==='lunette'?'ctlL':'ctlC'));}},chantier.actif?60:700);}
 const _fabGarde={};
-function reconstruireLunette(){ filetJonction(); bornerFinition(); const nf=bornerFab('lunette'); majPrix(); if(mLunette){groupeLunette.remove(mLunette);mLunette.geometry.dispose();}
+function reconstruireLunette(){ filetJonction(); bornerFinition(); const nf=bornerFab('lunette'); majPrix(); if(mLunette){groupeLunette.remove(mLunette);mLunette.geometry.dispose();mLunette=null;}
   mLunette=new THREE.Mesh(geoDefaut('lunette')||construireLunette(),[aluLunette,brutActif?brutCreux:aluLunette]); groupeLunette.add(mLunette); badge(); planifierFab('lunette',nf); }
 let mApollo=null;const matApollo=new THREE.MeshStandardMaterial({color:0xd9d6cf,metalness:1,roughness:.18,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-function reconstruireCadran(){ const nf=bornerFab('cadran'); if(mCadran){groupeCadran.remove(mCadran);mCadran.geometry.dispose();}
+function reconstruireCadran(){ const nf=bornerFab('cadran'); if(mCadran){groupeCadran.remove(mCadran);mCadran.geometry.dispose();mCadran=null;}
   mCadran=new THREE.Mesh(geoDefaut('cadran')||construireCadran(),state.cadranFin?aluCadran:titane); groupeCadran.add(mCadran); badge(); planifierFab('cadran',nf);
   // (15/11) EDITION APOLLO : le module lunaire et le drapeau sont DANS le cadran (export, controles) ; a l'ecran on les
   // double d'une peau POLIE pour qu'ils se detachent du sol sable (meme metal, finition polie)
@@ -3494,11 +3507,43 @@ const MOBILE=matchMedia('(pointer:coarse)').matches;   // iPhone (plus d'apercu 
    sans changement) ; pendant ce temps la piece HD precedente reste affichee, puis est remplacee d'un coup. Au
    chargement, la montre reste cachee sous « Chargement… » jusqu'a ce que la lunette et le cadran soient en HD. */
 const enCours={};let studioPret=false;window._piecesOK=false;
-function verifierPret(){if(studioPret||!window._piecesOK||Object.values(enCours).some(Boolean))return;
-  setTimeout(()=>{if(studioPret||Object.values(enCours).some(Boolean))return;studioPret=true;renderer.domElement.style.opacity='1';const ch=document.getElementById('charge');if(ch)ch.remove();},120);}
+/* (09/12, Baptiste : « le mode aleatoire plante a la 2e iteration ; je voudrais que tout se charge avant l'apparition de la
+   montre, parfois le motif apparait apres ; mets un decompte en pourcentage approximatif ») CHANTIER : tant qu'une montre se
+   prepare (ouverture, configuration, aleatoire), la vue reste cachee sous un decompte en %, jusqu'a ce que la lunette ET le
+   cadran soient construits ET leur controle de fabrication termine (une correction de reglage reconstruit la piece : c'etait
+   elle qui faisait « apparaitre le motif apres »). Chaque etape = un jalon pondere ; le % est approximatif : un jalon fait
+   avancer la barre, puis elle se rapproche (jamais plus de 90 % du jalon) selon la duree mesuree au chantier precedent.
+   Memoire : les etapes lourdes s'enchainent une a une avec une pause (le ramasse-miettes peut passer) et la piece
+   precedente est lachee avant la construction (iPhone : le pic de memoire tuait l'onglet a la 2e iteration). */
+const chantier={actif:false,J:[],fait:{},cour:null,tc:0,pct:0,duree:{},tim:0,lib:''};
+const DUREE_DEF={stl:2500,lunette:4500,cadran:3500,ctlL:1500,ctlC:1200,fin:300};
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function chantierAffiche(){const tx=document.getElementById('chargeTxt');if(tx)tx.textContent=chantier.lib+' '+Math.round(chantier.pct)+' %';}
+function chantierBarre(fin,ms){const i=document.querySelector('#chargeBarre i');if(!i)return;i.style.transition='transform '+Math.round(ms)+'ms cubic-bezier(.25,.6,.35,1)';i.style.transform='scaleX('+Math.max(0,Math.min(1,fin))+')';}
+function debutChantier(J,lib){clearTimeout(chantier.tim);chantier.actif=true;chantier.J=J;chantier.fait={};chantier.cour=null;chantier.pct=0;chantier.lib=lib||'Chargement de la montre…';
+  let ch=document.getElementById('charge');if(!ch){ch=document.createElement('div');ch.id='charge';ch.innerHTML='<div id="chargeTxt"></div><div id="chargeBarre"><i></i></div>';document.getElementById('vue').appendChild(ch);}
+  ch.hidden=false;renderer.domElement.style.opacity='0';
+  const i=ch.querySelector('#chargeBarre i');if(i){i.style.transition='none';i.style.transform='scaleX(0)';}
+  chantierAffiche();chantierSonde();}
+function chantierSonde(){clearTimeout(chantier.tim);if(!chantier.actif)return;
+  const tot=chantier.J.reduce((a,j)=>a+j[1],0);let base=0,cur=null;
+  for(const j of chantier.J){if(chantier.fait[j[0]]){base+=j[1];continue;}cur=j;break;}
+  if(!cur){chantierFin();return;}
+  const d=chantier.duree[cur[0]]||DUREE_DEF[cur[0]]||3000;
+  if(chantier.cour!==cur[0]){chantier.cour=cur[0];chantier.tc=performance.now();chantierBarre((base+cur[1]*.9)/tot,d);}
+  const part=Math.min(.9,.9*(performance.now()-chantier.tc)/d);
+  chantier.pct=Math.max(chantier.pct,Math.min(99,100*(base+cur[1]*part)/tot));chantierAffiche();
+  chantier.tim=setTimeout(chantierSonde,120);}
+function chantierFait(nom){if(!chantier.actif)return;if(chantier.cour===nom&&!chantier.fait[nom])chantier.duree[nom]=performance.now()-chantier.tc;chantier.fait[nom]=true;chantierSonde();}
+function chantierFin(){if(!chantier.actif)return;clearTimeout(chantier.tim);chantier.pct=100;chantierAffiche();chantierBarre(1,150);
+  setTimeout(()=>{chantier.actif=false;studioPret=true;renderer.domElement.style.opacity='1';const ch=document.getElementById('charge');if(ch)ch.hidden=true;_sale=true;},180);}
+async function chantierAttends(nom,jeton,max=90000){const t=performance.now();while(!chantier.fait[nom]&&performance.now()-t<max){if(jeton!=null&&jeton!==_cfgJeton)return false;await pause(60);}return true;}
+function verifierPret(){if(chantier.actif||studioPret||!window._piecesOK||Object.values(enCours).some(Boolean))return;
+  setTimeout(()=>{if(studioPret||Object.values(enCours).some(Boolean))return;studioPret=true;renderer.domElement.style.opacity='1';const ch=document.getElementById('charge');if(ch)ch.hidden=true;},120);}
+debutChantier([['stl',20],['lunette',33],['cadran',22],['ctlL',13],['ctlC',12]],'Chargement de la montre…');   // ouverture : la vue reste cachee sous le decompte
 function planifier(q,f){clearTimeout(tache[q]);clearTimeout(tacheHD[q]);enCours[q]=true;   // minuteur (et non requestAnimationFrame : bloque tant que l'onglet est cache)
-  const hd=()=>{const t=performance.now();try{f();}finally{coutHD[q]=performance.now()-t;enCours[q]=false;verifierPret();}};
-  if(studioPret&&coutHD[q]>350)tacheHD[q]=setTimeout(hd,300);else tache[q]=setTimeout(hd,0);}
+  const hd=()=>{const t=performance.now();try{f();}finally{coutHD[q]=performance.now()-t;enCours[q]=false;chantierFait(q);verifierPret();}};
+  if(studioPret&&!chantier.actif&&coutHD[q]>350)tacheHD[q]=setTimeout(hd,300);else tache[q]=setTimeout(hd,0);}
 
 // ───────────────────────────── vues ─────────────────────────────
 function vueDe(n){const d=Math.max(75, 100*(innerWidth<820?1.4:1))*CAM_K;
@@ -3755,7 +3800,7 @@ const TARIFS={
 const NIVEAUX_POLI={poli:{nom:'Poli',prix:1,rp:1}};   // (19/11, Baptiste) un seul niveau : poli (ni satine ni miroir)
 state.niveauPoli='poli';
 // composants hors impression : ordre de grandeur pour une piece unique
-const COMPOSANTS=[['Mouvement quartz suisse Ronda 762 Swiss Made',25],['Verre saphir',35],['Bracelet cuir de pomme + boucle laiton',60],['Couronne, tube, 8 vis laiton',15],['Assemblage et contrôle',40]];
+const COMPOSANTS=[['Mouvement quartz suisse Ronda 762 Swiss Made',25],['Verre saphir',35],['Bracelet cuir de pomme + boucle laiton',60],['Couronne vissée, tube, joints, 8 vis inox',15],['Assemblage et contrôle',40]];
 // PRIX DE VENTE (12/10) : DELIGNY R&D (SASU) est en FRANCHISE EN BASE de TVA (art. 293 B CGI) : elle ne facture pas
 // la TVA (prix TTC = prix HT) mais NE RECUPERE PAS celle de ses achats -> les achats comptent TTC (x1,2). Assemblage =
 // temps interne (pas de TVA). Paiement Mollie carte 1,8 % + 0,25 EUR. IS 15 % jusqu'a 42 500 EUR de benefice/an.
@@ -4759,7 +4804,7 @@ const lireDefaut=()=>{try{return localStorage.getItem(CFG_CLE+'-defaut');}catch(
 const ecrireDefaut=n=>{try{localStorage.setItem(CFG_CLE+'-defaut',n);}catch(e){}};
 function instantane(){return JSON.parse(JSON.stringify({origine:state.origine,lunette:state.lunette,cadran:state.cadran,matieres:state.matieres,cadranFin:state.cadranFin||0,tranches:state.tranches,gravurePerso:state.gravurePerso||'',index:state.index??0,aiguilles:state.aiguilles??.8}));}
 let _cfgJeton=0;   // une application plus recente annule celle en cours (bas-relief charge en asynchrone)
-async function appliquerCfg(c){const jeton=++_cfgJeton;state.niveauPoli=NIVEAUX_POLI[c.niveauPoli]?c.niveauPoli:"poli";state.origine=c.origine==='europe'?'europe':'chine';state.matieres={boitier:'alu',lunette:'alu',cadran:'titane',fond:'alu',...(c.matieres||{})};state.cadranFin=c.cadranFin||0;bornerFinCadran();state.tranches=c.tranches?{...c.tranches}:{boitier:peutPoli(state.matieres.boitier),lunette:peutPoli(state.matieres.lunette),liees:true};state.gravurePerso=c.gravurePerso||'';{const gp=document.getElementById('gravPerso');if(gp)gp.value=state.gravurePerso;}majGravure();appliquerMatieres();panneauMatieres();state.index=c.index;document.getElementById('indexC').value=String(c.index);
+async function appliquerCfgInterne(c){const jeton=++_cfgJeton;state.niveauPoli=NIVEAUX_POLI[c.niveauPoli]?c.niveauPoli:"poli";state.origine=c.origine==='europe'?'europe':'chine';state.matieres={boitier:'alu',lunette:'alu',cadran:'titane',fond:'alu',...(c.matieres||{})};state.cadranFin=c.cadranFin||0;bornerFinCadran();state.tranches=c.tranches?{...c.tranches}:{boitier:peutPoli(state.matieres.boitier),lunette:peutPoli(state.matieres.lunette),liees:true};state.gravurePerso=c.gravurePerso||'';{const gp=document.getElementById('gravPerso');if(gp)gp.value=state.gravurePerso;}majGravure();appliquerMatieres();panneauMatieres();state.index=c.index;document.getElementById('indexC').value=String(c.index);
   state.flancs={frise:'',relief:.25,...(c.flancs||{})};try{reconstruireFlancs();window.majFlancsUI&&window.majFlancsUI();}catch(e){}
   state.aiguilles=AIG_FIXE;aig.position.y=0;   // (13/10) aiguilles fixes, quelle que soit la config enregistree
   state.lunette.zone=c.lunette.zone||'biseau';document.getElementById('zoneL').value=state.lunette.zone;
@@ -4769,7 +4814,15 @@ async function appliquerCfg(c){const jeton=++_cfgJeton;state.niveauPoli=NIVEAUX_
     if(!(piece==='lunette'?MOTIFS_LUNETTE:MOTIFS_CADRAN)[state[piece].motif]||(piece==='lunette'?MOTIFS_LUNETTE:MOTIFS_CADRAN)[state[piece].motif].retire)state[piece]={...state[piece],motif:'lisse',params:{}};   // motif retire du catalogue (ex. ciel etoile, montagnes)
     if(piece==='lunette'&&state.lunette.motif==='embossage'&&DESSINS[Math.round(state.lunette.params.dessin||0)]?.retire)state.lunette.params.dessin=7;   // dessin retire (03/11) : losanges
     if(piece==='lunette'&&state.lunette.perso)chargerPerso(state.lunette.perso);
-    document.getElementById(SEL[piece]).value=valeurSelect(piece);panneau(piece);reconstruire(piece);}}
+    document.getElementById(SEL[piece]).value=valeurSelect(piece);panneau(piece);
+    chantier.fait[piece]=false;chantier.fait[piece==='lunette'?'ctlL':'ctlC']=false;reconstruire(piece);
+    if(!await chantierAttends(piece,jeton))return;if(!await chantierAttends(piece==='lunette'?'ctlL':'ctlC',jeton))return;await pause(220);}   /* une piece a la fois, pause pour le ramasse-miettes */
+  chantierFait('fin');}
+async function appliquerCfg(c){const propre=studioPret&&!chantier.actif,j=_cfgJeton+1;
+  if(propre)debutChantier([['lunette',40],['ctlL',10],['cadran',30],['ctlC',10],['fin',10]],'Préparation de la montre…');
+  else if(chantier.actif&&!chantier.J.some(x=>x[0]==='fin')){chantier.J=[...chantier.J,['fin',5]];}
+  try{await appliquerCfgInterne(c);}catch(e){console.error('configuration',e);chantier.fait.fin=true;}
+  finally{if(propre&&_cfgJeton===j)chantierFin();}}
 function listerCfg(){const L=document.getElementById('cfgListe');L.innerHTML='';const l=lireCfg();
   if(!l.length){L.innerHTML='<div class="note">Aucune configuration enregistrée.</div>';return;}
   l.forEach((c,i)=>{const d=document.createElement('div');d.className='grp';
