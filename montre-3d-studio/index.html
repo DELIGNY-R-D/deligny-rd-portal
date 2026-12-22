@@ -764,9 +764,10 @@ const LISTES={tranche:['tranche lisse','tranche crantée (monnaie)'],texte:['heu
   dessin:DESSINS.map(d=>d.nom),forme:FORMES.map(f=>f[2]),secteur:LUNE.map(s=>s[1]),lieu:TERRE.map(s=>s[1]),region:MARS.map(s=>s[1]),ville:VILLES.map(s=>s[1])};
 const CASES = new Set(['soleil','concentriques','diguette','inverser','ventouses','cratere']);
 const defauts = M => Object.fromEntries(Object.entries(M.r).map(([k,v])=>[k,v[2]]));
+const DESSIN_DEFAUT=()=>DESSINS.findIndex(d=>d.nom==='damier Paterne (Fibonacci)');
 // Etat de depart du projet Montre T (07/10) : lunette ecailles de dragon, cadran terrasses.
 const state = {
-  lunette:{motif:'embossage', zone:'tout', params:{dessin:7,n:88,rangs:3,proportion:.5,profondeur:.35,angle:60,facettes:1,finition:1,jonction:1,pivot:0}},   // (03/11, Baptiste : « met losanges par defaut ») dessin 7 = losanges ; avant : 17 = damier W1 vectoriel
+  lunette:{motif:'embossage', zone:'tout', params:{dessin:DESSINS.findIndex(d=>d.nom==='damier Paterne (Fibonacci)'),n:88,rangs:3,proportion:.5,profondeur:.35,angle:60,facettes:1,finition:1,jonction:1,pivot:0}},   // (09/12, Baptiste : « c'est le motif par defaut, exactement ce motif en HD » = le damier W1 de la CAO : face en damier, biseau en frise de Fibonacci) ; du 03/11 au 09/12 : 7 = losanges
   cadran:{motif:'terrasses', params:{couches:9,collines:4,taille:5,diguette:1,graine:21,relief:.4}},
 };
 
@@ -2757,7 +2758,7 @@ const brut=(()=>{const N=512,h=new Float32Array(N*N),R=rng(8420);
    GEOMETRIQUE est exactement celui du fichier (cle), la piece est lue telle quelle, sans calcul ; sinon calcul normal. */
 const HD_SANS=new Set(['matieres','origine','gravurePerso','flancs']);
 const cleGeo=()=>DEFAUT_HD_V+'|'+JSON.stringify(state,(k,v)=>HD_SANS.has(k)?undefined:v);   // la version fait partie de la cle : un fichier d'une version anterieure n'est jamais relu
-const HD_DEFAUT={cle:null,pieces:{}},DEFAUT_HD_V='10';   // a incrementer a chaque nouvel export du fichier ; puis python3 outils/defaut_web.py (le site ne lit que la version web, la publication la regenere si besoin)
+const HD_DEFAUT={cle:null,pieces:{}},DEFAUT_HD_V='11';   // a incrementer a chaque nouvel export du fichier ; puis python3 outils/defaut_web.py (le site ne lit que la version web, la publication la regenere si besoin)
 function encoderHD(g){const P=g.getAttribute('position').array,N=g.getAttribute('normal').array,C=g.getAttribute('color')?.array,n=P.length/3;
   const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let a=0;a<3;a++){const v=P[3*i+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v;}
   const ax=new Uint8Array(n);for(let t=0;t<n;t+=3){const o=3*t,ux=P[o+3]-P[o],uy=P[o+4]-P[o+1],uz=P[o+5]-P[o+2],vx=P[o+6]-P[o],vy=P[o+7]-P[o+1],vz=P[o+8]-P[o+2];
@@ -4812,7 +4813,7 @@ async function appliquerCfgInterne(c){const jeton=++_cfgJeton;state.niveauPoli=N
     if(b.motif==='image'&&b.ia){await appliquerIA(piece,b.ia,()=>jeton===_cfgJeton);if(jeton!==_cfgJeton)return;state[piece].params={...state[piece].params,...b.params};}
     else state[piece]={...b,params:{...b.params}};
     if(!(piece==='lunette'?MOTIFS_LUNETTE:MOTIFS_CADRAN)[state[piece].motif]||(piece==='lunette'?MOTIFS_LUNETTE:MOTIFS_CADRAN)[state[piece].motif].retire)state[piece]={...state[piece],motif:'lisse',params:{}};   // motif retire du catalogue (ex. ciel etoile, montagnes)
-    if(piece==='lunette'&&state.lunette.motif==='embossage'&&DESSINS[Math.round(state.lunette.params.dessin||0)]?.retire)state.lunette.params.dessin=7;   // dessin retire (03/11) : losanges
+    if(piece==='lunette'&&state.lunette.motif==='embossage'&&DESSINS[Math.round(state.lunette.params.dessin||0)]?.retire)state.lunette.params.dessin=DESSIN_DEFAUT();   // dessin retire : motif par defaut (damier W1)
     if(piece==='lunette'&&state.lunette.perso)chargerPerso(state.lunette.perso);
     document.getElementById(SEL[piece]).value=valeurSelect(piece);panneau(piece);
     chantier.fait[piece]=false;chantier.fait[piece==='lunette'?'ctlL':'ctlC']=false;reconstruire(piece);
@@ -4878,7 +4879,7 @@ document.getElementById('cfgAlea').onclick=()=>{
   const catL=tirer(BIB.lunette.length?['embossage','embossage','arete','image']:['embossage','embossage','arete']);
   const forteL=Math.random()<.5;                                        // qui porte l'accent : lunette ou cadran
   const lun={zone:tirer(['biseau','face','tout']),motif:catL,params:paramsAlea(MOTIFS_LUNETTE[catL],forteL?1:.55)};
-  if(catL==='embossage'&&(DESSINS[lun.params.dessin]?.ia||DESSINS[lun.params.dessin]?.retire))lun.params.dessin=7;   // 7 = losanges
+  if(catL==='embossage'&&(DESSINS[lun.params.dessin]?.ia||DESSINS[lun.params.dessin]?.retire))lun.params.dessin=DESSIN_DEFAUT();   // motif par defaut (damier W1)
   if(catL==='image')lun.ia=tirer(BIB.lunette).id;
   if(catL==='arete')while(formeRetiree(lun.params.forme))lun.params.forme=Math.floor(Math.random()*FORMES.length);
   const motsC=Object.keys(MOTIFS_CADRAN).filter(k=>k!=='image'&&!MOTIFS_CADRAN[k].retire);
